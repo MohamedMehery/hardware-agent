@@ -78,3 +78,27 @@ Do not call or claim the existence of:
 - a BOM compliance or supply-chain verification script (export and structural validation ARE implemented)
 - additional automated fixture tests beyond the invalid-outline case
 - an MCP server connection
+
+## Known intermittent KiCad CLI failure and report visibility
+
+Observed locally on 2026-12-17 with KiCad 10.0.9 on Windows:
+`kicad-cli sch erc` intermittently exited with code `4294967295` without
+creating the expected JSON report. Logs have shown `std::bad_alloc` and one
+`error 1450` failure while loading `_cvpcb.dll`. The root cause has not been
+established. Do not attribute it definitively to the schematic, a file lock,
+or system memory without fresh evidence.
+
+Treat `REPORT_ERROR` with no valid JSON report as a tool/environment
+failure, not as an ERC design violation. Do not edit the circuit to make
+this failure disappear. Ask the local operator to retry after closing KiCad
+GUI and unnecessary memory-heavy applications, preferably using a fresh
+`--report-dir` under `%TEMP%`. If the failure persists, record the manual
+GUI ERC result, date, KiCad version, and reviewer in
+`docs/verification-notes.md`.
+
+`build/reports/*.json` and `build/reports/*.log` are git-ignored. Therefore
+a remote agent must not assume that reports visible on GitHub are fresh.
+For a remote review, the operator must explicitly provide or force-add the
+selected report for that named review, or record the outcome in
+`docs/verification-notes.md`. If no such evidence is present, the remote
+verification status is `NOT_ASSESSED`.
