@@ -3,7 +3,24 @@
 These tests exercise repository tooling. A passing software test is not
 proof of hardware safety, manufacturability, or regulatory compliance.
 
-## Invalid-outline integration regression test
+## L1 — BOM validator unit tests (fast, no KiCad)
+
+`tests/test_bom_validator.py` exercises `tools/validate_bom.py` with
+synthetic CSV data only. It does not require KiCad, does not read the real
+`build/output/` directory, and redirects the validator's module-level
+`ROOT` and `REPORT_PATH` into a temporary workspace so it cannot write to
+the real `build/reports/` directory.
+
+Run from the repository root:
+
+    python -m unittest tests.test_bom_validator -v
+
+Covered cases: missing BOM, headers-only BOM, valid populated CSV, missing
+required column, empty required field, and missing MPN. A structural `PASS`
+is not technical part approval; the validator checks field presence and
+consistency only.
+
+## L3 — invalid-outline integration regression test (real KiCad, ~1 min)
 
 Requirements:
 
@@ -15,7 +32,8 @@ Run from the repository root:
 
     python -m unittest discover -s tests -p "test_*.py" -v
 
-The test invokes the real runner and real KiCad ERC/DRC. It expects:
+This command runs every test, including the L1 unit tests above. The L3
+test invokes the real runner and real KiCad ERC/DRC. It expects:
 
 - Runner exit code 1 for the invalid project
 - ERC status `NO_REPORTED_VIOLATIONS`
