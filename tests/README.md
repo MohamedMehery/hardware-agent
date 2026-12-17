@@ -13,7 +13,12 @@ the real `build/reports/` directory.
 
 Run from the repository root:
 
-    python -m unittest tests.test_bom_validator -v
+    python -m unittest discover -s tests -p "test_bom_validator.py" -v
+
+Use unittest discovery rather than the module-path form
+(`python -m unittest tests.test_bom_validator -v`): `tests/` has no
+`__init__.py`, and the module-path form failed on Windows with
+`ModuleNotFoundError`. Discovery is the portable form.
 
 Covered cases: missing BOM, headers-only BOM, valid populated CSV, missing
 required column, empty required field, and missing MPN. A structural `PASS`
