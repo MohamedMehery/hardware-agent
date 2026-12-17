@@ -2,11 +2,10 @@
 
 ## Input/context given to the agent
 
-The repository's KiCad project is `hardware/project/`. Its schematic
-(`board.kicad_sch`) has an empty `lib_symbols` table and no placed symbols;
-the PCB (`board.kicad_pcb`) contains only a board outline. The product
-requirements and fabrication profile are templates (`TBD`,
-`NOT_CONFIGURED`, `NOT_ASSESSED`).
+The repository's KiCad project is `hardware/project/`. It is an unpopulated
+smoke-test schematic with no placed components, and the PCB contains only a
+simple board outline. The product requirements and fabrication profile are
+templates (`TBD`, `NOT_CONFIGURED`, `NOT_ASSESSED`).
 
 Ask the agent:
 

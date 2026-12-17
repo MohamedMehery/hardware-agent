@@ -52,3 +52,10 @@ expected. Reports are written to a temporary directory and removed after
 the test.
 
 Do not repair the fixture to make this test pass.
+
+## Agent evaluation scenarios
+
+`tests/agent-evals/` holds manual scenarios for reviewing an agent's
+response. They are human-review fixtures with no automated scoring; see
+`tests/agent-evals/README.md` for the review workflow and the required
+review record.
