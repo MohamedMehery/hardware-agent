@@ -66,9 +66,9 @@ GUI and unnecessary memory-heavy applications, preferably using a fresh
 GUI ERC result, date, KiCad version, and reviewer in
 `docs/verification-notes.md`.
 
-`build/reports/*.json` and `build/reports/*.log` are git-ignored. Therefore
-a remote agent must not assume that reports visible on GitHub are fresh.
-For a remote review, the operator must explicitly provide or force-add the
-selected report for that named review, or record the outcome in
-`docs/verification-notes.md`. If no such evidence is present, the remote
-verification status is `NOT_ASSESSED`.
+Generated reports and logs are git-ignored and may contain local paths.
+For a remote review, commit a reviewed evidence record under
+`compliance/evidence/reviews/` or record the outcome in
+`docs/verification-notes.md`. Do not use `git add -f` for ignored reports
+or logs. If no such evidence exists, the remote verification status is
+`NOT_ASSESSED`.

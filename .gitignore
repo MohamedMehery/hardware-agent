@@ -8,7 +8,8 @@ venv/
 build/output/*
 !build/output/.gitkeep
 
-# Keep build/reports trackable so a reviewer can inspect ERC/DRC results.
+# Keep the build/reports directory trackable via .gitkeep; generated JSON
+# reports and logs are ignored because they are regenerated on every check run.
 
 # Local KiCad and environment files
 *.kicad_prl
