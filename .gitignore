@@ -1,0 +1,32 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Generated manufacturing outputs: publish only after deliberate review.
+build/output/*
+!build/output/.gitkeep
+
+# Keep build/reports trackable so a reviewer can inspect ERC/DRC results.
+
+# Local KiCad and environment files
+*.kicad_prl
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*-backups/
+~*.lck
+_autosave-*
+fp-info-cache
+/build/reports/*.log
+Thumbs.db
+desktop.ini
+.DS_Store
+.env
+
+# KiCad local history
+/hardware/project/.history/
+
+# Generated verification reports (regenerated on every check run)
+/build/reports/*.json
+!build/reports/.gitkeep

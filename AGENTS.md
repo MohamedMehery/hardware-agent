@@ -1,0 +1,80 @@
+﻿# AGENTS.md — Hardware Agent Workspace
+
+## Project status
+- This repository is currently local-only. Do not assume a cloud agent can access it or the local KiCad installation.
+- Local environment: Windows, KiCad CLI 10.0.9.
+- `python` works in this environment. The `py -3` launcher currently points to a missing interpreter; use `python`.
+- The KiCad project is under `hardware/project/` and uses the `board` basename.
+- At the last reported check, this was a smoke-test project, not a populated production design. A clean ERC/DRC result on it does not validate a real circuit or product.
+- `tests/fixtures/invalid-outline/` is an intentionally invalid test fixture. Do not modify or repair it.
+- `tools/run_checks.py` is the only implemented project check.
+- BOM export, BOM validation, manufacturing export, and MCP integration are not implemented yet. One invalid-outline integration test exists.
+
+## Agent access and file safety
+- The local operator runs KiCad and local commands.
+- Do not claim that a local check ran unless a fresh report from that run is available.
+- Do not directly create or edit `.kicad_*` files. Propose changes in documentation until a KiCad editing method has been tested and approved for this repository.
+- Do not edit generated reports by hand.
+- Do not generate manufacturing files until the release workflow and project-specific fabrication requirements have been reviewed.
+- Do not assume Arena automatically discovers `.agents/skills/`; when using Arena, explicitly ask it to read this file and the relevant skill.
+
+## Repository guide
+- `hardware/project/` — KiCad project files.
+- `docs/requirements.md` — product requirements; currently a template.
+- `docs/assumptions.md` — assumptions and open questions.
+- `docs/manufacturing-release-checklist.md` — release checklist.
+- `docs/bom-policy.md` — BOM review policy.
+- `docs/bom-review-checklist.md` — BOM review checklist.
+- `compliance/bom-review-register.csv` — BOM review register.
+- `compliance/product-profile.yaml` — product and market profile; currently not assessed.
+- `compliance/` — traceability, risks, and evidence records.
+- `rules/fabrication-profile.yaml` — fabrication limits; currently not configured.
+- `tools/run_checks.py` — local ERC/DRC runner.
+- `build/reports/` — generated JSON reports; logs are local and ignored.
+- `build/output/` — ignored manufacturing-output directory; no exporter is implemented.
+- `.agents/skills/` — repository skills for compatible agents such as Codex.
+
+## Requirements before design
+Before proposing a circuit or choosing components, identify the intended function, interfaces, power conditions, mechanical constraints, production context, target markets, and whether radio or mains voltage is involved. Record unknowns in `docs/requirements.md` and `docs/assumptions.md`. Do not invent missing requirements.
+
+## KiCad verification
+Run local checks with:
+
+    python tools/run_checks.py
+
+Interpret the current script as follows:
+- Exit 0: both checks returned `NO_REPORTED_VIOLATIONS`.
+- Exit 1: review is required. Inspect each check status and JSON report; this can mean violations, a report error, or a KiCad CLI error.
+- Exit 2: argument error or an exception during setup or checks. The run did not complete; an earlier check or old reports may still exist.
+
+KiCad CLI returned exit code 5 in the observed invalid-outline test with `--exit-code-violations`; inspect the status and report rather than interpreting an exit code alone.
+
+Reports are only current if the checks were run after the latest project edit. A clean result means only that these checks reported no violations; it does not prove circuit correctness, safety, manufacturability, or regulatory compliance.
+
+The current `run_checks.py` DRC command does not explicitly request zone refill. Before relying on it for a populated PCB with copper zones, inspect the installed KiCad 10.0.9 DRC help, update the runner if required, and test the changed behavior.
+
+## BOM review policy
+- KiCad BOM export is sourced from schematic symbol fields. Exporting a CSV does not verify an MPN, datasheet, footprint, electrical suitability, lifecycle, stock, or regulatory evidence.
+- Do not claim that a BOM is reviewed merely because it exported successfully.
+- Keep BOM stages distinct: `NOT_STARTED`, `EXPORTED`, `STRUCTURALLY_REVIEWED`, `PARTS_TECHNICALLY_REVIEWED`, `EVIDENCE_REVIEWED`, and `RELEASE_REVIEW_REQUIRED`.
+- Use a review BOM to inspect DNP status. Do not exclude DNP items from an export whose purpose is to review them.
+- A release BOM must name the approved project revision and variant and follow the documented DNP policy.
+- Symbols marked `Exclude from BOM` may not appear in the BOM export; audit those exclusions separately.
+- For each purchasable assembly item, verify the exact manufacturer part number against an authoritative manufacturer source. Check package, pinout, footprint mapping, and relevant ratings. Record source URLs and the date checked.
+- A blank or unknown required part field is an open issue, not an invitation to guess. Non-purchasable or intentionally unpopulated items need an explicit classification and rationale.
+- Supply, lifecycle, RoHS, or REACH claims require dated evidence where applicable. Do not infer them from a populated field or an LLM response.
+- Final release approval requires human review.
+
+## Standards and regulatory claims
+- Determine product and market applicability before citing a standard or directive.
+- Verify the applicable edition and source for the actual product; do not treat a generic list of standards as automatically applicable.
+- Never invent clearance, creepage, impedance, trace-width, or safety values.
+- Never claim CE, FCC, UL, RoHS, or IPC compliance based only on ERC/DRC, a BOM export, or an agent review.
+- Do not reproduce copyrighted standards text. Record identifiers, applicable clauses, source, and project-specific rationale.
+
+## Not implemented
+Do not call or claim the existence of:
+- `tools/export_manufacturing.py`
+- a BOM compliance or supply-chain verification script (export and structural validation ARE implemented)
+- additional automated fixture tests beyond the invalid-outline case
+- an MCP server connection

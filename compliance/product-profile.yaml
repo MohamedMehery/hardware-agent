@@ -1,0 +1,22 @@
+﻿schema_version: 1
+
+project:
+  name: "TBD"
+  revision: "TBD"
+
+product:
+  category: "TBD"
+  intended_use: "TBD"
+
+markets: []
+
+power:
+  mains_connected: null
+  input_voltage_range: "TBD"
+
+radio:
+  intentional_radio: null
+
+assessment:
+  status: "NOT_ASSESSED"
+  notes: "Applicability and requirements have not yet been determined."
