@@ -48,7 +48,7 @@ Important limits:
 
     python tools/validate_bom.py
 
-Party statuses in `build/reports/bom_validation.json`:
+BOM validation statuses in `build/reports/bom_validation.json`:
 
 - `PASS`: required columns exist and populated rows have required fields.
 - `FAIL`: required structural problems were found.

@@ -7,8 +7,8 @@
 - The KiCad project is under `hardware/project/` and uses the `board` basename.
 - At the last reported check, this was a smoke-test project, not a populated production design. A clean ERC/DRC result on it does not validate a real circuit or product.
 - `tests/fixtures/invalid-outline/` is an intentionally invalid test fixture. Do not modify or repair it.
-- `tools/run_checks.py` is the only implemented project check.
-- BOM export, BOM validation, manufacturing export, and MCP integration are not implemented yet. One invalid-outline integration test exists.
+- `tools/run_checks.py` is the only implemented KiCad project check (ERC/DRC).
+- BOM export (`tools/export_bom.py`) and structural BOM validation (`tools/validate_bom.py`) are implemented. Manufacturing export and MCP integration are not implemented yet. One invalid-outline integration test exists.
 
 ## Agent access and file safety
 - The local operator runs KiCad and local commands.
@@ -30,8 +30,10 @@
 - `compliance/` — traceability, risks, and evidence records.
 - `rules/fabrication-profile.yaml` — fabrication limits; currently not configured.
 - `tools/run_checks.py` — local ERC/DRC runner.
-- `build/reports/` — generated JSON reports; logs are local and ignored.
-- `build/output/` — ignored manufacturing-output directory; no exporter is implemented.
+- `tools/export_bom.py` — KiCad BOM export (review and release modes).
+- `tools/validate_bom.py` — structural BOM validation.
+- `build/reports/` — generated JSON reports and logs; both are git-ignored (only `.gitkeep` is tracked).
+- `build/output/` — git-ignored output directory. `tools/export_bom.py` writes `bom.csv` here. No manufacturing-file exporter is implemented.
 - `.agents/skills/` — repository skills for compatible agents such as Codex.
 
 ## Requirements before design
@@ -96,9 +98,9 @@ GUI and unnecessary memory-heavy applications, preferably using a fresh
 GUI ERC result, date, KiCad version, and reviewer in
 `docs/verification-notes.md`.
 
-`build/reports/*.json` and `build/reports/*.log` are git-ignored. Therefore
-a remote agent must not assume that reports visible on GitHub are fresh.
-For a remote review, the operator must explicitly provide or force-add the
-selected report for that named review, or record the outcome in
-`docs/verification-notes.md`. If no such evidence is present, the remote
-verification status is `NOT_ASSESSED`.
+Generated reports and logs are git-ignored and may contain local paths.
+For a remote review, commit a reviewed evidence record under
+`compliance/evidence/reviews/` or record the outcome in
+`docs/verification-notes.md`. Do not use `git add -f` for ignored reports
+or logs. If no such evidence exists, the remote verification status is
+`NOT_ASSESSED`.
