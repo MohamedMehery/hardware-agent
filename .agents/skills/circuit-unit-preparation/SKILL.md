@@ -38,9 +38,14 @@ allows:
    `BLOCKED` with the dependency or decision needed.
 4. **Candidate or specified components.** Exact MPN only when it is known and
    sourced; otherwise `OPEN`.
-5. **Pin-to-net connection table.** One row per pin-to-net connection. Each
-   critical pin must be traceable to a supplied or accessible manufacturer
-   source, with source, page or section, revision, and date checked.
+5. **Pin-to-net connection table.** Suggested header:
+
+       Ref | Pin function/name | Physical pin number | Net | Basis/status | Notes
+
+   One row per pin-to-net connection. Functional pin and net proposals are
+   allowed while physical pin numbers remain `OPEN`. Treat a selected part's
+   physical pin mapping as established only with manufacturer evidence
+   (source, page or section, revision, date checked).
 6. **Symbol-pin / manufacturer-package / footprint-pad review points.** What a
    reviewer must confirm before layout.
 7. **Calculations and checks required.** What to calculate or check, with
@@ -52,10 +57,12 @@ allows:
    files.
 9. **Unit findings and pending tests.** Findings needing resolution and tests
    still pending for integration or prototype.
-10. **Decision status.** One of the blueprint statuses: `OPEN`, `BLOCKED`,
-    `FINDING`, `PASS_WITH_EVIDENCE`, `NOT_ASSESSED`, or
-    `HUMAN_APPROVAL_REQUIRED`. This supports a human decision; it does not
-    imply manufacturing approval.
+10. **Decision status and check results.** Record check-specific results,
+    open findings, and any human approval together rather than collapsing
+    them into one overall status. Use the blueprint statuses (`OPEN`,
+    `BLOCKED`, `FINDING`, `PASS_WITH_EVIDENCE`, `NOT_ASSESSED`,
+    `HUMAN_APPROVAL_REQUIRED`) for the affected items. One overall status must
+    not hide unresolved blockers or imply manufacturing approval.
 
 ## Evidence classes
 
@@ -65,6 +72,19 @@ Label every connection, value, rating, MPN, footprint, and source as:
   record source, page or section, revision, and date checked.
 - **Proposal** — an engineering proposal awaiting human review; not verified.
 - **Unknown** — not established; mark `OPEN` or `BLOCKED`.
+
+## Evidence and productive design behavior
+
+- User-supplied requirements are attributed to the user. They are not
+  measured or independently verified facts.
+- Manufacturer pin numbers and ratings require the actual applicable source.
+- Calculated values may be proposed using stated inputs, formulas, and
+  assumptions. A proposal is not an approved design.
+- Do not claim a source was checked if the agent could not access it.
+- Missing information blocks the affected decision, not necessarily all
+  useful work on the unit.
+- Do not require the user to supply an MPN merely to prepare a functional
+  concept or perform a calculation.
 
 ## Rules
 
