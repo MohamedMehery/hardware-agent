@@ -132,11 +132,12 @@ sections; absence of a feature is **NOT_FOUND_IN_REVIEWED_SECTIONS**.
   - ATM90E32AS: over-current event flagged in `EMMState0`/`EMMIntState0`
     (§3.7.2.4), threshold `OIth`.
   - ADE9000: overcurrent measurement in the DSP engine (UG-1098 Figure 1).
-    UG-1098 p.42, "Overcurrent Indication": the RMS½ current is compared with
-    the `OILVL` threshold; the `OI` bit in `STATUS1` is set when a phase
-    exceeds it; the `OC_EN[3:0]` bits in `CONFIG3` select which phases are
-    monitored; `OIPHASE[3:0]` in `OISTATUS` indicates which channels exceeded
-    the threshold (see §6, source S5).
+    UG-1098, "Overcurrent Indication" (Rev. A; **page number not directly
+    verified**): the RMS½ current is compared with the `OILVL` threshold; the
+    `OI` bit in `STATUS1` is set when a phase exceeds it; the `OC_EN[3:0]`
+    bits in `CONFIG3` select which phases are monitored; `OIPHASE[3:0]` in
+    `OISTATUS` indicates which channels exceeded the threshold (see §6,
+    source S5).
 - **Detection path:** AFE_EVENT where the device provides it; otherwise
   MCU_PROCESSING from per-phase RMS.
 - **Open questions:** how "current imbalance" is defined (negative-sequence,
@@ -349,14 +350,15 @@ this review (**UNKNOWN**). No standard text is reproduced here.
 | S2 | Atmel-46004-SE-M90E36A Datasheet — https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-46004-SE-M90E36A-Datasheet.pdf | Rev. 02-01-2015 | Features (p.1), General Description (p.2), Block Diagram (p.3), Pin Description (p.9), §3.1–3.9 (pp.11–25), §4 SPI/DMA (pp.26–29). **Register definitions (§6) were beyond the accessible parse limit.** |
 | S3 | Atmel-46003B-SE-M90E32AS Datasheet — https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/Atmel-46003-SE-M90E32AS-Datasheet.pdf | Rev. 02-01-2015 | Features (p.1), Pin Assignment (p.7), Pin Description (p.8), §3.4 channel mapping (p.11), §3.6.4 neutral current (p.16), §3.7.2 power quality (pp.17–19), incl. §3.7.2.1 sag (`EMMIntState1`/`EMMIntEn1`) and §3.7.2.3–§3.7.2.4 over-voltage/over-current (`EMMState0`/`EMMIntState0`) on p.19; §3.7.5–3.7.6, §3.8 power mode |
 | S4 | Analog Devices ADE9000 Data Sheet — https://www.analog.com/media/en/technical-documentation/data-sheets/ADE9000.pdf | Rev. B (product page lists 10/07/2016; PDF revision history lists a 6/2025 Rev. A→B update) | Features (p.1), General Description (p.4), Pin Configuration (p.13), Terminology (p.29), Theory of Operation (p.30). **Register Map (p.44) and Interrupts/Events (p.41) were beyond the accessible parse limit.** |
-| S5 | Analog Devices UG-1098 (ADE9000 Technical Reference Manual) — https://www.analog.com/media/en/technical-documentation/user-guides/ADE9000-UG-1098.pdf | Rev. A. Revision history (p.2): 7/2025—Rev. 0 to Rev. A; 3/2017—Revision 0: Initial Version. The 01/03/2018 date on the product page is a listing date, not the revision date. | Revision history (p.2); Scope and Functional Block Diagram (Figure 1, p.1); Measurements (pp.12–30), incl. "Neutral Current RMS, Vector Current Sum" (p.18); Power Quality Measurements, "Overcurrent Indication" (p.42). **Interrupts/EVENT (p.60) and Register Details (p.92) were beyond the accessible parse limit.** |
+| S5 | Analog Devices UG-1098 (ADE9000 Technical Reference Manual) — https://www.analog.com/media/en/technical-documentation/user-guides/ADE9000-UG-1098.pdf | Rev. A. Revision history (p.2): 7/2025—Rev. 0 to Rev. A; 3/2017—Revision 0: Initial Version. The 01/03/2018 date on the product page is a listing date, not the revision date. | **Directly inspected:** Revision history (p.2); Scope and Functional Block Diagram (Figure 1, p.1); Measurements (pp.12–30), incl. "Neutral Current RMS, Vector Current Sum" (p.18). **Not directly inspected:** "Overcurrent Indication" — its page number (p.42) is **not verified**; the section text was found only in indexed text, and the PDF parse covered only the first ~30 pages. **Interrupts/EVENT (p.60) and Register Details (p.92) were beyond the accessible parse limit.** |
 | S6 | Linux kernel IIO ADE9000/ADE9078 driver documentation — https://docs.kernel.org/iio/ade9000.html | Kernel documentation (accessed 2026-12-18) | Event attribute mapping (`SWELLx`, `DIPx`, `ZXVx`, `ZXIx`); note that ADE9078 lacks dip/swell |
 | S7 | IEC 61557-12:2018 — https://webstore.iec.ch/en/publication/30065 | Edition 2.0 (2018-10-22) | Abstract, scope, history. Consolidated Ed. 2.1 (2018+AMD1:2021) and Ed. 3.0 (forecast 2027-06-30) noted. |
 | S8 | IEC 61008-1:2024 — https://webstore.iec.ch/en/publication/67980 | Edition 4.0 (2024-11-21) | Abstract, scope |
 | S9 | IEC 61009-1:2024 — https://webstore.iec.ch/en/publication/67981 | Edition 4.0 (2024-11-21) | Abstract, scope |
 
 **Not accessed / not established:** the full ADE9000 register map and
-interrupts/events sections, the ATM90E36A register-definition section, and any
+interrupts/events sections, the ATM90E36A register-definition section, the
+UG-1098 "Overcurrent Indication" page (page number not verified), and any
 Egyptian national standard or regulator page. No datasheet content, register
 bit, or value in this document is invented; where a bit name or section was
 not captured, it is marked as such.
