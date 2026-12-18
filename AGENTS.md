@@ -1,4 +1,4 @@
-﻿# AGENTS.md — Hardware Agent Workspace
+# AGENTS.md — Hardware Agent Workspace
 
 ## Project status
 - This repository is currently local-only. Do not assume a cloud agent can access it or the local KiCad installation.
@@ -38,6 +38,7 @@
 - `build/output/` — git-ignored output directory. `tools/export_bom.py` writes `bom.csv` here. No manufacturing-file exporter is implemented.
 - `.agents/skills/` — repository skills for compatible agents such as Codex.
 - `.agents/skills/circuit-unit-preparation/SKILL.md` — use when preparing one functional circuit unit as a review package for manual schematic entry.
+- `.agents/skills/pcb-layout-planning/SKILL.md` — use when planning PCB layer count, placement, and routing as a reviewable guidance package with visual-guidance prompts.
 
 ## Requirements before design
 Before proposing a circuit or choosing components, identify the intended function, interfaces, power conditions, mechanical constraints, production context, target markets, and whether radio or mains voltage is involved. Record unknowns in `docs/requirements.md` and `docs/assumptions.md`. Do not invent missing requirements.
