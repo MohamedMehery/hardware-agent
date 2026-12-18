@@ -76,7 +76,7 @@ sections; absence of a feature is **NOT_FOUND_IN_REVIEWED_SECTIONS**.
 | Capability | ATM90E36A | ATM90E32AS | ADE9000 |
 |---|---|---|---|
 | ADC channels | 7 (3 voltage + 4 current incl. neutral) | 6 (3 voltage + 3 current, no neutral) | 7 (3 voltage + 4 current incl. neutral) |
-| Sag / under-voltage event | Yes (`SagWarn`, `SysStatus0` b3; enable `SagWnEn`, `FuncEn0` b3) | Yes (`EMMState0`/`EMMIntState0`) | Yes (dip; `DIP_LVL`, `DIPx`) |
+| Sag / under-voltage event | Yes (`SagWarn`, `SysStatus0` b3; enable `SagWnEn`, `FuncEn0` b3) | Yes (`EMMState1`/`EMMIntState1`: `SagPhaseIntST`/`SagPhaseIntEN`) | Yes (dip; `DIP_LVL`, `DIPx`) |
 | Over-voltage event | NOT_FOUND_IN_REVIEWED_SECTIONS | Yes (`EMMState0`/`EMMIntState0`) | Yes (swell; `SWELL_LVL`, `SWELLx`) |
 | Phase-loss event | Yes (§3.8.3) | Yes (`EMMState1`) | Not established in inspected sections |
 | Phase-sequence event | Yes (§3.8.5) | Yes (reverse V/I phase sequence) | Yes (`PHASE SEQ ERROR` in DSP engine) |
@@ -94,8 +94,9 @@ sections; absence of a feature is **NOT_FOUND_IN_REVIEWED_SECTIONS**.
   - ATM90E36A: sag event with threshold register `SagTh` and status/enable bits
     (`SagWarn`/`SagWnEn`). No over-voltage event was found in the inspected
     sections (Features p.1; §3.8.2).
-  - ATM90E32AS: sag and over-voltage events, flagged in `EMMState0` and
-    `EMMIntState0` (§3.7.2.1, §3.7.2.3).
+  - ATM90E32AS: sag event flagged in `EMMIntState1` (`SagPhaseIntST`) with
+    enable `EMMIntEn1` (`SagPhaseIntEN`), §3.7.2.1; over-voltage event flagged
+    in `EMMState0`/`EMMIntState0`, §3.7.2.3 (S3, p.19).
   - ADE9000: dip and swell monitors (`DIP_LVL`, `SWELL_LVL`), with `DIPx` and
     `SWELLx` interrupts (Features p.1; Linux kernel IIO event map).
 - **Detection path:** AFE_EVENT for sag/dip and (device-dependent) over
@@ -130,9 +131,12 @@ sections; absence of a feature is **NOT_FOUND_IN_REVIEWED_SECTIONS**.
     but these are not the same as a register over-current event.
   - ATM90E32AS: over-current event flagged in `EMMState0`/`EMMIntState0`
     (§3.7.2.4), threshold `OIth`.
-  - ADE9000: overcurrent measurement in the DSP engine (UG-1098 Figure 1);
-    `OILVL` threshold and `CONFIG3` `OC_EN` bits are described in a
-    manufacturer-hosted support discussion (see §6, source S6).
+  - ADE9000: overcurrent measurement in the DSP engine (UG-1098 Figure 1).
+    UG-1098 p.42, "Overcurrent Indication": the RMS½ current is compared with
+    the `OILVL` threshold; the `OI` bit in `STATUS1` is set when a phase
+    exceeds it; the `OC_EN[3:0]` bits in `CONFIG3` select which phases are
+    monitored; `OIPHASE[3:0]` in `OISTATUS` indicates which channels exceeded
+    the threshold (see §6, source S5).
 - **Detection path:** AFE_EVENT where the device provides it; otherwise
   MCU_PROCESSING from per-phase RMS.
 - **Open questions:** how "current imbalance" is defined (negative-sequence,
@@ -150,8 +154,10 @@ sections; absence of a feature is **NOT_FOUND_IN_REVIEWED_SECTIONS**.
   - ATM90E32AS: computed neutral current only (`INC`); no sampled neutral
     channel because it has six ADCs (three voltage, three current), §3.6.4 and
     §3.4.
-  - ADE9000: a sampled neutral current channel plus a vector current-sum
-    calculation (UG-1098 Figure 57).
+  - ADE9000: a sampled neutral current channel (`NIRMS`) plus a vector
+    current-sum calculation (`ISUMRMS`); UG-1098 p.18, "Neutral Current RMS,
+    Vector Current Sum" (see §6, source S5). This is a metering measurement,
+    not an RCD function, and must not be presented as one.
 - **Detection path:** AFE_EVENT for neutral overcurrent; MCU_PROCESSING for
   comparing sampled vs computed neutral current.
 - **Open questions:** what "anomaly" means (overcurrent, sampled/computed
@@ -241,6 +247,14 @@ elements. A fast AFE event does not by itself establish a fast or safe trip.
 - Thresholds, operating conditions, and acceptable nuisance-trip behavior.
 - Fault states and restart policy (manual reset, delayed re-close, lockout).
 - Validation methods (bench injection, isolated sources, recorded evidence).
+- **Per-event IRQ mapping is not fully verified.** Which AFE event asserts
+  `IRQ0` vs `IRQ1` is not established for every event; the ADE9000
+  Interrupts/EVENT section (UG-1098 p.60) was beyond the accessible parse
+  limit, and the other candidates' register-definition sections were likewise
+  not fully captured.
+- **System trip time is not established.** The end-to-end latency from fault
+  onset to verified contact opening is unverified and depends on the AFE
+  detection, MCU decision, driver, and contactor.
 - **Not all faults use a configurable delay.** Protective response and
   permitted delay depend on the function and on applicable requirements. This
   study does not assume a single delay model.
@@ -282,8 +296,13 @@ This section lists questions only. It does not design a mains circuit.
 
 - **De-energize-to-trip as a proposal.** A de-energize-to-trip contactor needs
   a defined coil supply, contact topology, and exceptions. It is **not** a
-  software command that can be relied on during power loss. The coil supply
-  must be available when a trip is required.
+  software command that can be relied on during power loss. Three distinct
+  things must be separated: (a) removal of the contactor's holding/energizing
+  power, (b) an energized trip command (for example a stored-energy or
+  power-energized trip mechanism), and (c) verified opening of the main power
+  contacts. Only (c) is the protective outcome; (a) and (b) are different
+  mechanisms with different dependencies. This study does not select a
+  contactor or design a trip circuit.
 - **One specified surviving phase + neutral vs any surviving phase.** Which
   auxiliary supply and reference survive a fault or outage is an architecture
   decision with safety consequences.
@@ -328,9 +347,9 @@ this review (**UNKNOWN**). No standard text is reproduced here.
 |---|---|---|---|
 | S1 | Microchip ATM90E36A product page — https://www.microchip.com/en-us/product/atm90e36a | "In Production"; parametrics | Product details, features, documentation list |
 | S2 | Atmel-46004-SE-M90E36A Datasheet — https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-46004-SE-M90E36A-Datasheet.pdf | Rev. 02-01-2015 | Features (p.1), General Description (p.2), Block Diagram (p.3), Pin Description (p.9), §3.1–3.9 (pp.11–25), §4 SPI/DMA (pp.26–29). **Register definitions (§6) were beyond the accessible parse limit.** |
-| S3 | Atmel-46003B-SE-M90E32AS Datasheet — https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/Atmel-46003-SE-M90E32AS-Datasheet.pdf | Rev. 02-01-2015 | Features (p.1), Pin Assignment (p.7), Pin Description (p.8), §3.4 channel mapping (p.11), §3.6.4 neutral current (p.16), §3.7.2 power quality (pp.17–19), §3.7.5–3.7.6, §3.8 power mode |
+| S3 | Atmel-46003B-SE-M90E32AS Datasheet — https://ww1.microchip.com/downloads/aemDocuments/documents/OTH/ProductDocuments/DataSheets/Atmel-46003-SE-M90E32AS-Datasheet.pdf | Rev. 02-01-2015 | Features (p.1), Pin Assignment (p.7), Pin Description (p.8), §3.4 channel mapping (p.11), §3.6.4 neutral current (p.16), §3.7.2 power quality (pp.17–19), incl. §3.7.2.1 sag (`EMMIntState1`/`EMMIntEn1`) and §3.7.2.3–§3.7.2.4 over-voltage/over-current (`EMMState0`/`EMMIntState0`) on p.19; §3.7.5–3.7.6, §3.8 power mode |
 | S4 | Analog Devices ADE9000 Data Sheet — https://www.analog.com/media/en/technical-documentation/data-sheets/ADE9000.pdf | Rev. B (product page lists 10/07/2016; PDF revision history lists a 6/2025 Rev. A→B update) | Features (p.1), General Description (p.4), Pin Configuration (p.13), Terminology (p.29), Theory of Operation (p.30). **Register Map (p.44) and Interrupts/Events (p.41) were beyond the accessible parse limit.** |
-| S5 | Analog Devices UG-1098 (ADE9000 Technical Reference Manual) — https://www.analog.com/media/en/technical-documentation/user-guides/ADE9000-UG-1098.pdf | Rev. A (01/03/2018) | Scope, Functional Block Diagram (Figure 1, p.1), Measurements (pp.12–30). **Interrupts/EVENT (p.60) and Register Details (p.92) were beyond the accessible parse limit.** |
+| S5 | Analog Devices UG-1098 (ADE9000 Technical Reference Manual) — https://www.analog.com/media/en/technical-documentation/user-guides/ADE9000-UG-1098.pdf | Rev. A. Revision history (p.2): 7/2025—Rev. 0 to Rev. A; 3/2017—Revision 0: Initial Version. The 01/03/2018 date on the product page is a listing date, not the revision date. | Revision history (p.2); Scope and Functional Block Diagram (Figure 1, p.1); Measurements (pp.12–30), incl. "Neutral Current RMS, Vector Current Sum" (p.18); Power Quality Measurements, "Overcurrent Indication" (p.42). **Interrupts/EVENT (p.60) and Register Details (p.92) were beyond the accessible parse limit.** |
 | S6 | Linux kernel IIO ADE9000/ADE9078 driver documentation — https://docs.kernel.org/iio/ade9000.html | Kernel documentation (accessed 2026-12-18) | Event attribute mapping (`SWELLx`, `DIPx`, `ZXVx`, `ZXIx`); note that ADE9078 lacks dip/swell |
 | S7 | IEC 61557-12:2018 — https://webstore.iec.ch/en/publication/30065 | Edition 2.0 (2018-10-22) | Abstract, scope, history. Consolidated Ed. 2.1 (2018+AMD1:2021) and Ed. 3.0 (forecast 2027-06-30) noted. |
 | S8 | IEC 61008-1:2024 — https://webstore.iec.ch/en/publication/67980 | Edition 4.0 (2024-11-21) | Abstract, scope |
