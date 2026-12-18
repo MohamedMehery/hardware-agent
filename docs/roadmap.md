@@ -29,7 +29,8 @@ conformance.
 
 ### M3. Early schematic-authoring experiment
 
-- Prerequisite: M2 with one small functional unit and its requirements.
+- Prerequisite: a minimal, requirements-bound functional unit. This need not
+  wait for all of M2 and may run alongside the rest of M2.
 - Deliverable: a recorded A/B experiment (connection table plus manual entry
   vs. one code-generated candidate) with the measurable outputs from the
   blueprint.
@@ -56,9 +57,14 @@ conformance.
 ### M6. PCB and prototype manufacturing package
 
 - Prerequisite: integrated design, fabrication profile, reviewed layout.
-- Deliverable: human-approved prototype package.
-- Acceptance: ERC/DRC clean on the named revision; the zone-refill limitation
-  resolved or documented; `docs/manufacturing-release-checklist.md`
+- Deliverable: human-approved prototype package with, as applicable, Gerbers,
+  NC drill, fabrication/stackup notes, the BOM variant, assembly/CPL data,
+  and revision identification.
+- Acceptance: schematic ERC and PCB DRC clean on the named revision, using a
+  locally verified DRC procedure with filled zones; if that is not possible,
+  a validated alternative plus a human-approved exception. Record ignored
+  checks, exclusions, and the applicable rule profile. Unresolved
+  verification blocks release. `docs/manufacturing-release-checklist.md`
   completed; generated outputs inspected; human approval recorded.
 
 ### M7. Bring-up, system testing, and production lifecycle

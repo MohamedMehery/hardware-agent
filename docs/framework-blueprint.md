@@ -43,14 +43,19 @@ marked, a human gate. A later stage may reopen an earlier one.
    it against requirements. A unit can be reviewed before integration even if
    integrated or physical tests are still pending.
 5. **Schematic integration and interface verification.** Integrate units and
-   verify interfaces, netnames, connectors, and power. ERC/DRC check the
-   representation, not the correctness of the electrical intent.
+   verify interfaces, netnames, connectors, and power. Run schematic ERC;
+   where applicable, use schematic parity to compare the PCB against the
+   schematic. These check representation consistency, not the correctness of
+   the electrical intent.
 6. **PCB constraints, layout, pre-fabrication checks.** Set stackup,
-   clearances, fabrication limits, and DRC rules. Resolve the current
-   zone-refill limitation before trusting DRC for a board with copper zones.
+   clearances, fabrication limits, and DRC rules. After layout, run PCB DRC.
+   Resolve the current zone-refill limitation before trusting DRC for a board
+   with copper zones.
 7. **Prototype manufacturing package (human gate).** A human approves the
    named revision and variant. Generate fabrication outputs only after the
-   release checklist and fabricator requirements are reviewed.
+   release checklist and fabricator requirements are reviewed. Outputs
+   include, as applicable: Gerbers, NC drill, fabrication/stackup notes, the
+   BOM variant, assembly/CPL data, and revision identification.
 8. **Fabrication, assembly, bring-up.** Record assembly data, DNP decisions,
    and bring-up observations.
 9. **Hardware testing.** Unit, integration, and system tests as applicable,
@@ -63,7 +68,7 @@ marked, a human gate. A later stage may reopen an earlier one.
 **Prototype release vs production release.** A prototype package supports
 building and testing a small number of units. Production release requires the
 full review evidence, resolved open issues, and human approval. Neither is
-implied by a clean ERC/DRC or a successful BOM export.
+implied by a clean schematic ERC or PCB DRC, or a successful BOM export.
 
 ## Verification levels
 
@@ -119,8 +124,12 @@ page or section, revision, assumptions, result, reviewer, and open issues.
 | Actor | Can | Cannot |
 |---|---|---|
 | Online agent | Reason about documents it is given; draft reviews; compare representations | Access local KiCad, private files, or the local machine unless explicitly provided; run hardware tests; approve release |
-| Local tools | Run ERC/DRC, export BOM, validate structure, run repository tests | Verify part authenticity, stock, ratings, compliance, or design intent |
+| Local tools | Run ERC/DRC, export BOM, validate structure, run repository tests, and compare or calculate against supplied, sourced ratings | Independently establish source authenticity, part stock, or the correctness of the engineering model |
 | Human reviewer | Approve requirements, architecture, release, and validation; judge evidence | Delegate responsibility for safety or compliance decisions |
+
+Deterministic tools can compare or calculate against supplied, sourced
+ratings, but they cannot independently establish source authenticity or the
+correctness of the engineering model.
 
 ERC/DRC, simulation, BOM export, and AI review do not by themselves establish
 product safety, manufacturing approval, or regulatory compliance.
@@ -141,6 +150,9 @@ Measurable outputs:
 - Time for human review and corrections.
 - Connectivity and symbol/pin/footprint mapping findings.
 - Result of one design change and regeneration.
+- Repeated-generation stability and diff behavior, especially for the SKiDL
+  candidate: identical inputs should produce identical output, and diffs
+  should be reviewable.
 - Whether human edits survive or are overwritten.
 - Known limitations and a human decision.
 
