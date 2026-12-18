@@ -85,12 +85,14 @@ Produce a concise package with these sections:
    thermal and mechanical constraints where known.
 2. **Placement table.** One row per placed item:
 
-       Ref | Footprint | Side | Coordinates | Status | Notes
+       Ref | Footprint | X | Y | Rotation | Side | Status | Rationales
 
    Status is `FIXED` (constrained by mechanics or an approved requirement),
    `PROPOSED` (a suggestion awaiting review), or `UNKNOWN` (`OPEN`).
 3. **Routing priorities, allowed layers, and open constraints.** Which nets
-   route first (power, critical signals, then the rest), which layers each
+   route first (Set routing priorities and allowed layers from the board's constraints.
+Record the rationale and unresolved rules. Iterate placement and routing
+when findings require it, and re-review the affected steps.), which layers each
    class may use, and which constraints are still `OPEN`.
 4. **Return-path, copper-zone, and isolation review points.** Where return
    paths need checking, which zones are planned and their net/priority, and
@@ -133,10 +135,12 @@ prompt rather than filling them in.
 
 **Per-layer review of one shared layout:**
 
-    Single-layer PCB review view, layer [F.Cu / B.Cu / In1.Cu, OPEN],
-    revision OPEN, orientation [top view / bottom view], scale [OPEN],
-    copper features only, same board outline as the shared layout, not to
-    scale unless scale is stated.
+    A conceptual floorplan can be generated from a description. Label it
+    CONCEPT ONLY — NOT TO SCALE.
+    For precise per-layer review, require an export from the actual CAD design
+    or a deterministic rendering of checked layout data. If neither is
+    available, mark precise review BLOCKED. Keep the original for comparison.
+    Do not assume an image model preserves geometry.
 
 **Annotated review overlay:**
 
