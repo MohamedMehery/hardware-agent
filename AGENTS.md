@@ -37,6 +37,7 @@
 - `build/reports/` — generated JSON reports and logs; both are git-ignored (only `.gitkeep` is tracked).
 - `build/output/` — git-ignored output directory. `tools/export_bom.py` writes `bom.csv` here. No manufacturing-file exporter is implemented.
 - `.agents/skills/` — repository skills for compatible agents such as Codex.
+- `.agents/skills/circuit-unit-preparation/SKILL.md` — use when preparing one functional circuit unit as a review package for manual schematic entry.
 
 ## Requirements before design
 Before proposing a circuit or choosing components, identify the intended function, interfaces, power conditions, mechanical constraints, production context, target markets, and whether radio or mains voltage is involved. Record unknowns in `docs/requirements.md` and `docs/assumptions.md`. Do not invent missing requirements.
