@@ -25,6 +25,8 @@
 - `docs/manufacturing-release-checklist.md` — release checklist.
 - `docs/bom-policy.md` — BOM review policy.
 - `docs/bom-review-checklist.md` — BOM review checklist.
+- `docs/framework-blueprint.md` — intended workflow, verification levels, and schematic-authoring options.
+- `docs/roadmap.md` — milestone plan with prerequisites and acceptance outcomes.
 - `compliance/bom-review-register.csv` — BOM review register.
 - `compliance/product-profile.yaml` — product and market profile; currently not assessed.
 - `compliance/` — traceability, risks, and evidence records.
