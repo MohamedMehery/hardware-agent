@@ -22,6 +22,9 @@ compliance, or manufacturability.
 - **NOT_FOUND_IN_REVIEWED_SECTIONS** — not located in the cited source
   sections actually inspected; this does not prove absence from the complete
   document.
+- **NOT_DIRECTLY_VERIFIED** — found only in indexed or secondary text, or in a
+  section that was not directly inspected in the cited revision. Recorded as a
+  lead, not as evidence; any page number given for it is itself unverified.
 
 Detection-path labels:
 
@@ -70,8 +73,11 @@ concept honestly, not to design it.
 ## 2. Function-by-function feasibility
 
 The table summarizes the AFE capability comparison. Details and open questions
-follow. AFE facts are **VERIFIED_SOURCE_FACT** from the cited datasheet
-sections; absence of a feature is **NOT_FOUND_IN_REVIEWED_SECTIONS**.
+follow. AFE facts are **VERIFIED_SOURCE_FACT** only where the cited section was
+directly inspected; absence of a feature there is
+**NOT_FOUND_IN_REVIEWED_SECTIONS**; register-level details that came from
+indexed text rather than direct inspection are **NOT_DIRECTLY_VERIFIED** and
+are listed under §6.2 (S4, S5).
 
 | Capability | ATM90E36A | ATM90E32AS | ADE9000 |
 |---|---|---|---|
@@ -80,12 +86,12 @@ sections; absence of a feature is **NOT_FOUND_IN_REVIEWED_SECTIONS**.
 | Over-voltage event | NOT_FOUND_IN_REVIEWED_SECTIONS | Yes (`EMMState0`/`EMMIntState0`) | Yes (swell; `SWELL_LVL`, `SWELLx`) |
 | Phase-loss event | Yes (§3.8.3) | Yes (`EMMState1`) | Not established in inspected sections |
 | Phase-sequence event | Yes (§3.8.5) | Yes (reverse V/I phase sequence) | Yes (`PHASE SEQ ERROR` in DSP engine) |
-| Phase over-current event | NOT_FOUND_IN_REVIEWED_SECTIONS (Detection-mode current comparators exist) | Yes (`EMMState0`/`EMMIntState0`) | Yes (`OILVL`, `CONFIG3` `OC_EN`; overcurrent in DSP engine) |
+| Phase over-current event | NOT_FOUND_IN_REVIEWED_SECTIONS (Detection-mode current comparators exist) | Yes (`EMMState0`/`EMMIntState0`) | **NOT_DIRECTLY_VERIFIED**: overcurrent listed in the DSP engine (Figure 1, p.1); `OILVL`, `STATUS1.OI`, `CONFIG3.OC_EN`, `OISTATUS.OIPHASE` are indexed-text detail only — page number unverified |
 | Neutral current | Sampled (`INS`, `IrmsN1`) and computed (`INC`, `IrmsN0`) | Computed only (`INC`); no sampled neutral channel | Sampled neutral channel + vector current sum |
-| Neutral overcurrent event | Yes, both sampled and computed (`INOv1`/`INOv0`) | Yes, computed only (`INOv0ST`) | Overcurrent threshold applies to neutral (`OIN`) |
+| Neutral overcurrent event | Yes, both sampled and computed (`INOv1`/`INOv0`) | Yes, computed only (`INOv0ST`) | **NOT_DIRECTLY_VERIFIED**: `OIN` neutral overcurrent detail from indexed text only — page number unverified |
 | Frequency | Yes | Yes, hi/lo thresholds | Yes, per phase |
 | Host interface | SPI + DMA (7-channel raw stream) | SPI only | SPI up to 20 MHz; waveform buffer |
-| Interrupt mapping | `IRQ0`←`SysStatus0`, `IRQ1`←`SysStatus1`; enables `FuncEn0`/`FuncEn1` | `IRQ0`←`EMMIntState0`, `IRQ1`←`EMMIntState1`; enables `EMMIntEn0`/`EMMIntEn1` | `IRQ0`/`IRQ1`; `STATUS0`/`STATUS1`, `EVENT_STATUS`, `MASK0`/`MASK1`, `EVENT_MASK` |
+| Interrupt mapping | `IRQ0`←`SysStatus0`, `IRQ1`←`SysStatus1`; enables `FuncEn0`/`FuncEn1` | `IRQ0`←`EMMIntState0`, `IRQ1`←`EMMIntState1`; enables `EMMIntEn0`/`EMMIntEn1` | `IRQ0`/`IRQ1`; per-event mapping via `STATUS0`/`STATUS1`, `EVENT_STATUS`, `MASK0`/`MASK1`, `EVENT_MASK` is **NOT_DIRECTLY_VERIFIED** — register map and interrupts/events sections not inspected (see §3.3) |
 
 ### 2.1 Over/under-voltage
 
@@ -131,13 +137,18 @@ sections; absence of a feature is **NOT_FOUND_IN_REVIEWED_SECTIONS**.
     but these are not the same as a register over-current event.
   - ATM90E32AS: over-current event flagged in `EMMState0`/`EMMIntState0`
     (§3.7.2.4), threshold `OIth`.
-  - ADE9000: overcurrent measurement in the DSP engine (UG-1098 Figure 1).
-    UG-1098, "Overcurrent Indication" (Rev. A; **page number not directly
-    verified**): the RMS½ current is compared with the `OILVL` threshold; the
-    `OI` bit in `STATUS1` is set when a phase exceeds it; the `OC_EN[3:0]`
-    bits in `CONFIG3` select which phases are monitored; `OIPHASE[3:0]` in
-    `OISTATUS` indicates which channels exceeded the threshold (see §6,
-    source S5).
+  - ADE9000: overcurrent measurement is listed in the DSP engine (UG-1098
+    Figure 1, p.1).
+- **NOT_DIRECTLY_VERIFIED (indexed text only — not evidence yet):**
+  - ADE9000, UG-1098 "Overcurrent Indication" (Rev. A): the RMS½ current is
+    compared with the `OILVL` threshold; the `OI` bit in `STATUS1` is set when
+    a phase exceeds it; the `OC_EN[3:0]` bits in `CONFIG3` select which phases
+    are monitored; `OIPHASE[3:0]` in `OISTATUS` indicates which channels
+    exceeded the threshold. These register names and behaviors were found only
+    in indexed text, not by direct inspection of the cited Rev. A section; the
+    section's page number (p.42) is **not verified** and remains to be
+    confirmed against the PDF (see §6, source S5). These details must not be
+    promoted to a source-verified "Yes" until that section is re-inspected.
 - **Detection path:** AFE_EVENT where the device provides it; otherwise
   MCU_PROCESSING from per-phase RMS.
 - **Open questions:** how "current imbalance" is defined (negative-sequence,
@@ -248,11 +259,13 @@ elements. A fast AFE event does not by itself establish a fast or safe trip.
 - Thresholds, operating conditions, and acceptable nuisance-trip behavior.
 - Fault states and restart policy (manual reset, delayed re-close, lockout).
 - Validation methods (bench injection, isolated sources, recorded evidence).
-- **Per-event IRQ mapping is not fully verified.** Which AFE event asserts
-  `IRQ0` vs `IRQ1` is not established for every event; the ADE9000
-  Interrupts/EVENT section (UG-1098 p.60) was beyond the accessible parse
+- **Per-event IRQ mapping is NOT_DIRECTLY_VERIFIED
+  (VERIFY_IN_DATASHEET).** Which AFE event asserts `IRQ0` vs `IRQ1` is not
+  established for every event; the ADE9000 Interrupts/EVENT section (UG-1098
+  p.60, page unverified) and its register map were beyond the accessible parse
   limit, and the other candidates' register-definition sections were likewise
-  not fully captured.
+  not fully captured. The per-event mapping must be confirmed in the datasheet
+  before it is relied on.
 - **System trip time is not established.** The end-to-end latency from fault
   onset to verified contact opening is unverified and depends on the AFE
   detection, MCU decision, driver, and contactor.
@@ -359,9 +372,12 @@ this review (**UNKNOWN**). No standard text is reproduced here.
 **Not accessed / not established:** the full ADE9000 register map and
 interrupts/events sections, the ATM90E36A register-definition section, the
 UG-1098 "Overcurrent Indication" page (page number not verified), and any
-Egyptian national standard or regulator page. No datasheet content, register
-bit, or value in this document is invented; where a bit name or section was
-not captured, it is marked as such.
+Egyptian national standard or regulator page. The ADE9000
+`OILVL`/`STATUS1.OI`/`CONFIG3.OC_EN`/`OISTATUS.OIPHASE`/`OIN` details are
+indexed-text only and are labeled **NOT_DIRECTLY_VERIFIED** in §2.3 and in the
+§2 comparison table. No datasheet content, register bit, or value in this
+document is invented; where a bit name or section was not captured, it is
+marked as such.
 
 ---
 
