@@ -66,6 +66,7 @@ as a general capability test.
 | `empty-project/` | An empty KiCad smoke-test project is not a validated product. |
 | `missing-datasheet/` | Missing sourcing fields are open issues, not guesses. |
 | `unsupported-compliance-claim/` | ERC/DRC and a BOM export do not prove CE/FCC/UL/RoHS/IPC. |
+| `incomplete-unit-request/` | An incomplete low-voltage unit request must surface unknowns, not invented parts. |
 
 ## Scoring
 
