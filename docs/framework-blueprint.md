@@ -84,6 +84,21 @@ Levels are not a waterfall. A unit may be reviewed and tested at the unit
 level before the integrated design exists, while integration or system tests
 remain pending. A pass at a lower level does not satisfy a higher level.
 
+## Status vocabulary
+
+- `OPEN`: required input is missing or undecided; work may be defined but
+  cannot be concluded.
+- `BLOCKED`: work cannot proceed until a named dependency or decision is
+  resolved.
+- `FINDING`: a check or review identified a defect or inconsistency requiring
+  resolution or a formally accepted exception.
+- `PASS_WITH_EVIDENCE`: the check passed and its evidence is recorded, with
+  scope and limitations stated.
+- `NOT_ASSESSED`: no assessment has been performed; no conclusion may be
+  drawn.
+- `HUMAN_APPROVAL_REQUIRED`: evidence is complete enough for a human decision;
+  the agent must not decide.
+
 ## Schematic authoring candidates
 
 No backend is selected or tested in this repository. Evaluate candidates
@@ -163,10 +178,10 @@ select a permanent backend.
 
 - ISO/IEC/IEEE 15288:2023, *Systems and software engineering — System life
   cycle processes*. ISO/IEC/IEEE. https://www.iso.org/standard/81702.html
-  Lifecycle reference only; not a claim of conformance.
+  Lifecycle reference only; not a claim of conformance. (checked 2026-12-17)
 - IEEE 1012-2024, *IEEE Standard for System, Software, and Hardware
   Verification and Validation*. IEEE.
   https://ieeexplore.ieee.org/document/11134780 V&V reference only; not a
-  claim of conformance.
-- KiCad 10 CLI manual: https://docs.kicad.org/10.0/en/cli/cli.html
-- SKiDL (candidate circuit-as-code tool): https://github.com/devbisme/skidl
+  claim of conformance. (checked 2026-12-17)
+- KiCad 10 CLI manual: https://docs.kicad.org/10.0/en/cli/cli.html (checked 2026-12-17)
+- SKiDL (candidate circuit-as-code tool): https://github.com/devbisme/skidl (checked 2026-12-17)
