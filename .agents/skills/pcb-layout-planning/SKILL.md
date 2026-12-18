@@ -85,15 +85,15 @@ Produce a concise package with these sections:
    thermal and mechanical constraints where known.
 2. **Placement table.** One row per placed item:
 
-       Ref | Footprint | X | Y | Rotation | Side | Status | Rationales
+       Ref | Footprint | X | Y | Rotation | Side | Status | Rationale
 
    Status is `FIXED` (constrained by mechanics or an approved requirement),
    `PROPOSED` (a suggestion awaiting review), or `UNKNOWN` (`OPEN`).
-3. **Routing priorities, allowed layers, and open constraints.** Which nets
-   route first (Set routing priorities and allowed layers from the board's constraints.
-Record the rationale and unresolved rules. Iterate placement and routing
-when findings require it, and re-review the affected steps.), which layers each
-   class may use, and which constraints are still `OPEN`.
+3. **Routing priorities, allowed layers, and open constraints.** Set the
+   routing order and allowed layers from the specific board's constraints,
+   rather than assuming a universal order. Record the rationale and
+   unresolved rules. Iterate placement and routing when findings require it,
+   and re-review the affected steps.
 4. **Return-path, copper-zone, and isolation review points.** Where return
    paths need checking, which zones are planned and their net/priority, and
    where isolation boundaries must be respected. Do not state isolation
@@ -103,19 +103,24 @@ when findings require it, and re-review the affected steps.), which layers each
 6. **Findings, missing information, and pending human decisions.** Every gap
    marked `OPEN` or `BLOCKED`, with the decision needed.
 
-If coordinates are proposed, state units, origin, orientation, board side,
-and the schematic/board revision they refer to. Proposed coordinates are
-planning aids; state explicitly that they have not been applied in KiCad.
+If coordinates are proposed, record units, origin, X/Y axis directions,
+rotation convention, board side, view direction, and the board revision.
+State whether a bottom-side view is mirrored. Proposed coordinates are
+planning aids; they have not been applied in KiCad.
 
 ## 4. Visual guidance and image prompts
 
-A generative image is a conceptual or explanatory aid, not PCB geometry. It
-must not be used as proof of connectivity, DRC, safety, or compliance. For
-dimensionally accurate review, use exports from the actual CAD design or
-deterministic rendering of checked layout data. Layer views must identify
-revision, layer, orientation, and scale where available; do not invent
-missing data, and do not claim an image model preserved geometry without
-checking it.
+A conceptual floorplan may be generated from a description, but must be
+labeled CONCEPT ONLY — NOT TO SCALE. A generative image is an explanatory
+aid, not authoritative PCB geometry or proof of connectivity, DRC,
+safety, or compliance.
+
+For precise per-layer review, use an export from the actual CAD revision
+or a deterministic rendering of checked layout data. If neither exists,
+mark the precise review BLOCKED. Retain the original export for comparison;
+do not assume an image model preserves its geometry. Record revision,
+layer, orientation, scale, and view direction when available; mark
+missing information OPEN.
 
 Keep prompt templates short and practical. Mark unknown inputs `OPEN` in the
 prompt rather than filling them in.
@@ -135,12 +140,11 @@ prompt rather than filling them in.
 
 **Per-layer review of one shared layout:**
 
-    A conceptual floorplan can be generated from a description. Label it
-    CONCEPT ONLY — NOT TO SCALE.
-    For precise per-layer review, require an export from the actual CAD design
-    or a deterministic rendering of checked layout data. If neither is
-    available, mark precise review BLOCKED. Keep the original for comparison.
-    Do not assume an image model preserves geometry.
+    Using the supplied CAD-derived layer view for revision [REVISION],
+    layer [LAYER], orientation [VIEW], add callouts for [REVIEW POINTS].
+    Preserve the original separately for comparison. Do not add or
+    change tracks, pads, vias, nets, or dimensions. Missing input: OPEN.
+    Label: REVIEW AID — NOT MANUFACTURING DATA.
 
 **Annotated review overlay:**
 
