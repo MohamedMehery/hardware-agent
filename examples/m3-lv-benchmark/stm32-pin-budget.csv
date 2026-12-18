@@ -1,0 +1,49 @@
+Physical pin,Pin name,Category,Allocation/net,Status,Notes
+1,VBAT,Supply/ground,OPEN,Unknown,MCU supply/support circuitry is outside the fixed unit.
+2,PC13-TAMPER-RTC,Unallocated GPIO,OPEN,Unknown,Backup-domain GPIO; review before any no-connect decision.
+3,PC14-OSC32_IN,Unallocated GPIO,OPEN,Unknown,LSE option; not used by this benchmark.
+4,PC15-OSC32_OUT,Unallocated GPIO,OPEN,Unknown,LSE option; not used by this benchmark.
+5,PD0-OSC_IN,Unallocated GPIO,OPEN,Unknown,"HSE option; internal HSI is proposed, remap/usage review OPEN."
+6,PD1-OSC_OUT,Unallocated GPIO,OPEN,Unknown,"HSE option; internal HSI is proposed, remap/usage review OPEN."
+7,NRST,Dedicated control,OPEN,Unknown,MCU reset circuit is outside the fixed unit.
+8,VSSA,Supply/ground,OPEN,Unknown,MCU supply/support circuitry is outside the fixed unit.
+9,VDDA,Supply/ground,OPEN,Unknown,MCU supply/support circuitry is outside the fixed unit.
+10,PA0-WKUP,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+11,PA1,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+12,PA2,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+13,PA3,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+14,PA4,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+15,PA5,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+16,PA6,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+17,PA7,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+18,PB0,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+19,PB1,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+20,PB2 / BOOT1,Unallocated GPIO,OPEN,Unknown,BOOT1 strap must be defined before hardware use.
+21,PB10,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+22,PB11,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+23,VSS_1,Supply/ground,OPEN,Unknown,MCU supply/support circuitry is outside the fixed unit.
+24,VDD_1,Supply/ground,OPEN,Unknown,MCU supply/support circuitry is outside the fixed unit.
+25,PB12 / SPI2_NSS,Interface GPIO,MCU_CS_SYS,Proposal; physical pin/AF supported by S3,SPI2_NSS; U3 pin 5.
+26,PB13 / SPI2_SCK,Interface GPIO,MCU_SCK_SYS,Proposal; physical pin/AF supported by S3,SPI2_SCK; U3 pin 4.
+27,PB14 / SPI2_MISO,Interface GPIO,MCU_MISO_SYS,Proposal; physical pin/AF supported by S3,SPI2_MISO; U3 pin 6.
+28,PB15 / SPI2_MOSI,Interface GPIO,MCU_MOSI_SYS,Proposal; physical pin/AF supported by S3,SPI2_MOSI; U3 pin 3.
+29,PA8,Interface GPIO,MCU_IRQ0_SYS,Proposal; physical pin/AF supported by S3,GPIO input proposal; U4 pin 5; EXTI OPEN.
+30,PA9,Interface GPIO,MCU_IRQ1_SYS,Proposal; physical pin/AF supported by S3,GPIO input proposal; U4 pin 6; EXTI OPEN.
+31,PA10,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+32,PA11,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+33,PA12,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+34,PA13 / SWDIO,Reserved SWD GPIO,SWDIO_SYS,Proposal; debug pin supported by S3,Reserved SWD; header outside this unit.
+35,VSS_2,Supply/ground,OPEN,Unknown,MCU supply/support circuitry is outside the fixed unit.
+36,VDD_2,Supply/ground,OPEN,Unknown,MCU supply/support circuitry is outside the fixed unit.
+37,PA14 / SWCLK,Reserved SWD GPIO,SWCLK_SYS,Proposal; debug pin supported by S3,Reserved SWD; header outside this unit.
+38,PA15,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+39,PB3,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+40,PB4,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+41,PB5,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+42,PB6,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+43,PB7,Unallocated GPIO,NO_CONNECT,Proposal: no connect,Unallocated in this benchmark; NO_CONNECT is not a net. Review alternate functions before use.
+44,BOOT0,Dedicated control,OPEN,Unknown,BOOT0 strap must be defined before hardware use.
+45,PB8,Interface GPIO,MCU_AFE_RESET_SYS,Proposal; physical pin/AF supported by S3,GPIO output proposal; U4 pin 3.
+46,PB9,Interface GPIO,MCU_DMA_CTRL_SYS,Proposal; physical pin/AF supported by S3,GPIO output proposal; U4 pin 4; hold low for SPI slave.
+47,VSS_3,Supply/ground,OPEN,Unknown,MCU supply/support circuitry is outside the fixed unit.
+48,VDD_3,Supply/ground,OPEN,Unknown,MCU supply/support circuitry is outside the fixed unit.
