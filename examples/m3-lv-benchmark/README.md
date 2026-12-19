@@ -1,6 +1,6 @@
 # M3 LV authoring benchmark — AFE digital core
 
-**Status: DRAFT — OPEN/FINDING; HUMAN_APPROVAL_REQUIRED for review only.**
+**Status: DRAFT — OPEN; HUMAN_APPROVAL_REQUIRED for review only.**
 
 **Benchmark date:** 2026-12-18
 
@@ -15,10 +15,23 @@ defined in this checkout, so this benchmark does not redefine or close them.
 `docs/requirements.md` and `docs/assumptions.md` remain product-level templates;
 the requirements here are experiment-local `M3-LV-*` requirements.
 
+**Requested unit boundary: the AFE core.** The unit this benchmark was asked
+to produce is the ATM90E36A digital core — the device with its 16.384 MHz
+crystal and decoupling. The STM32 interface allocation, the two quad digital
+isolators, and `stm32-pin-budget.csv` are **exploratory benchmark proposals
+carried alongside that boundary**, so that the AFE's digital interface could be
+exercised end to end on paper. They are not requirements of the requested
+AFE-core unit, and they do not close the human-open MCU or isolation decisions:
+final MCU part, isolator channel direction and count, default output states,
+and the isolated supply all remain OPEN.
+
 ## 1. Unit purpose and benchmark requirements
 
-The unit is the low-voltage digital core of an energy-metering AFE and its
-isolated digital interface to an STM32. It deliberately excludes mains,
+The unit is the low-voltage digital core of an energy-metering AFE. To give
+that core a reviewable interface, the benchmark additionally carries an
+exploratory isolated interface to an STM32; the MCU, the isolators, and the
+pin budget are benchmark scaffolding for this experiment, not part of the
+requested AFE-core boundary. The unit deliberately excludes mains,
 current/voltage sensors, protection functions, firmware behavior, PCB layout,
 and product certification.
 
@@ -31,7 +44,9 @@ and product certification.
 | M3-LV-005 | Use the same unit and connection table for manual entry and one code-generated candidate; record authoring time, findings, one change/regeneration, and human-edit behavior. | Local A/B experiment record; currently NOT_ASSESSED. |
 
 These are benchmark requirements, not testable product requirements and not a
-claim that the AFE can meter without its analog front end.
+claim that the AFE can meter without its analog front end. `M3-LV-002` to
+`M3-LV-004` are exercised through exploratory MCU and isolator proposals; they
+do not close those decisions, and the AFE-core unit stands on `M3-LV-001`.
 
 ## 2. Operating boundary
 
@@ -94,10 +109,14 @@ reset through U4. S2 Table 1 permits a direct MCU reset output, but also gives
 an RC/pull-up alternative (10 kΩ to VDD and 0.1 µF to ground); those components
 are not in this fixed set. S2 §3.3.1 says pulses shorter than 2 µs cannot reset
 the AFE, and Table 3 requires the Reset input to be at VDD33 in Idle mode.
-Therefore the proposed low reset output during Idle or power transitions is a
-**FINDING**, not an approved reset circuit. Reset topology, filtering, pulse
-width, power-on defaults, and sequencing remain OPEN. IRQ transport does not
-establish IRQ event mapping or firmware behavior.
+Because S2 Table 1 also permits direct MCU control of this pin, a low reset
+output is a mode-dependent constraint rather than an inherent contradiction:
+Table 3 requires Reset high in Idle, while the other operating modes and the
+transitions into and out of Idle remain OPEN. Idle entry and reset behaviour
+need a design decision and human review before schematic approval. Reset
+topology, filtering, pulse width, power-on defaults, and sequencing remain
+OPEN. IRQ transport does not establish IRQ event mapping or
+firmware behavior.
 
 ## 5. STM32 pin budget
 
@@ -114,7 +133,10 @@ NRST/BOOT0 pins, and 37 GPIO pins. The benchmark allocates:
 
 Thus the interface uses 8 GPIO and reserves 2 more, leaving 27 GPIO
 unallocated in this unit. This is a pin-count result, not a firmware or
-alternate-function approval. The arithmetic is `48 = 9 supply/ground + 2
+alternate-function approval. It is exploratory benchmark scaffolding:
+`STM32F103C8T6TR` is a placeholder used to exercise the AFE interface, and this
+budget closes neither the human-open MCU decision nor the isolation decision.
+The arithmetic is `48 = 9 supply/ground + 2
 dedicated control + 37 GPIO`, and `37 = 8 interface + 2 SWD + 27 unallocated`.
 
 ### Schematic-entry and visual-review steps
@@ -163,14 +185,81 @@ paper authoring experiment:
   and SWD header. These are outside the fixed unit.
 - **OPEN:** SPI clock/mode and AFE §7.3.1 timing; isolator propagation and
   output-enable behavior during power transitions.
-- **FINDING:** S2 Table 3 requires Reset at VDD33 in Idle, while the proposed
-  PB8 output can drive the active-low reset low. Resolve this conflict and
-  choose the reset topology before schematic entry. S2 Table 1's RC/pull-up
-  alternative is not included in the fixed passive set.
-- **FINDING:** the accessible S2 parse identifies an Atmel-46004A document,
-  while indexed manufacturer text refers to Atmel-46004B. The revision-history
-  page was not directly inspected. Confirm the applicable U1 datasheet revision
-  before calling its critical pin map source-approved.
+- **MODE-DEPENDENT CONSTRAINT (not an inherent conflict):** S2 Table 1 (p.9)
+  permits the Reset pin to "directly connect to one output pin from
+  microcontroller (MCU)", while S2 Table 3 (p.21) requires the Reset input to
+  be at VDD33 **in Idle mode**. Both statements hold: the requirement is
+  conditional on the AFE's operating mode, not on the reset topology. That
+  Table 3 reading is Arena's parse of the datasheet text; no operator Table 3
+  Reset-in-Idle check has been performed on the hashed local copy. Table 3
+  therefore requires Reset high in Idle, so a low PB8 output would be
+  non-compliant in Idle; the other modes and the transitions into and out of
+  Idle remain OPEN. Idle entry and reset behaviour still need a design decision
+  and human review before schematic approval. Candidate directions — **none of
+  them verified, approved, or tested here** — are: MCU-driven reset with
+  Idle-entry sequencing; the Table 1 RC/pull-up network (10 kΩ to VDD, 0.1 µF
+  to ground) with the MCU driving into it; or the §3.3.3 software reset
+  register. Which of these is workable is an open review question, not a
+  solved one. S2 Table 1's RC/pull-up alternative is not included in the fixed
+  passive set.
+- **S2 IDENTITY — artifact revision identified (46004B); pin-map provenance
+  still UNRESOLVED.** Arena could not retrieve the PDF bytes (outbound fetches
+  from the sandbox are blocked), so the operator downloaded the file locally,
+  hashed it, and extracted text from that local copy with pypdf. The earlier
+  `SOURCE IDENTITY UNRESOLVED` status is now only **partly** cleared: the
+  printed revision of the hashed artifact is identified, while the link between
+  that artifact and the text this package's pin facts came from is not.
+  (a) **Operator-extracted facts for this exact downloaded artifact**, recorded
+  verbatim: URL
+  `https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-46004-SE-M90E36A-Datasheet.pdf`;
+  **SHA-256 `9AEDF3545327238A0F920005BECA4AA7EA4601D8BD7A9CD28559260AD94F8FDA`**
+  (Windows PowerShell `Get-FileHash -Algorithm SHA256`);
+  **size 1,016,424 bytes**; **downloaded 2026-12-19 12:20:00 UTC**
+  (`Invoke-WebRequest`); **pypdf page count 87**.
+  (b) **Three distinct identifiers for that artifact, kept separate.** They are
+  not interchangeable and none of them stands in for another:
+  1. **PDF metadata title** (pypdf): `Atmel-46004A-SE-M90E36A-Datasheet.book`.
+     A document-internal metadata string carried over from the authoring
+     toolchain. It is **not** the printed identifier, it does **not** establish
+     the printed revision of this file, and it is not evidence that the file is
+     revision A. It is recorded here only because it exists in the artifact.
+  2. **Printed footer identifier** (pypdf text extraction of the page footer):
+     `Atmel-46004B-SE-M90E36A-Datasheet_021215`.
+  3. **Page 86 revision history** (pypdf text extraction), verbatim:
+     - `46004A 05/22/2014 Initial document release in Atmel.`
+     - `46004B 02/12/2015 Changed from Preliminary Datasheet to Datasheet.`
+  (c) **What (b) settles.** The printed footer of the hashed download reads
+  46004B, and page 86 of that same file documents 46004B as a released revision
+  dated 02/12/2015. On the operator's extraction, the artifact identified in (a)
+  is therefore **revision 46004B**, and 46004A (05/22/2014) is its predecessor,
+  not a competing identity for it. This is the operator's extraction of the
+  local copy; Arena did not open that file and does not certify the extraction.
+  (d) **This is not a conflict between two PDFs.** The metadata title in (b)(1)
+  and the footer in (b)(2) come from **the same 87-page file**; a stale
+  book-file name in metadata alongside an updated printed footer is ordinary
+  document-production residue, not evidence of two competing documents. No
+  second PDF is involved, and none of this is recorded as a revision conflict.
+  Equally, (b)(1) does **not** establish the printed revision — (b)(2) and
+  (b)(3) do that — and (b)(2) does **not** establish that the bytes Arena parsed
+  earlier were these bytes.
+  (e) **Provenance of the pin map — unchanged and still unresolved.** Arena's
+  earlier parsed text **cannot be tied to this SHA-256**: Arena never held the
+  file, so the digest attests to the operator's download only and says nothing
+  about the provenance of the text Arena parsed. The pin map therefore remains
+  based on **Arena-parsed text only** until someone checks the relevant pages of
+  the hashed local copy — Table 1 pin description (pp.8–10) and Table 3 (p.21).
+  Because of that, the pin map is still not called source-approved.
+  (f) **Checks that have not been performed.** No operator **Table 1 pin
+  spot-check** has been carried out — no pin list and no per-pin results exist,
+  so **no pin verification is recorded**. No operator **Table 3 Reset-in-Idle
+  check** has been carried out either, so the statement that Table 3 requires
+  Reset at VDD33 in Idle remains Arena's reading of the datasheet text alone and
+  is **unverified against the hashed copy**. Both checks stay open.
+  The hashed operator download is the **reference artifact** for any future
+  check. `connection-table.csv` keeps its per-row `revision OPEN` notes for
+  exactly this reason: those rows have not been checked against the hashed copy,
+  and this task did not edit the CSV. §7.3.1 SPI timing and §7.4 POR timing
+  also remain OPEN.
 - **OPEN:** AFE DMA_CTRL power-on default, IRQ event mapping, EXTI selection,
   and firmware initialization.
 - **OPEN:** additional isolator bypass/layout review, including the pin-pair
@@ -219,18 +308,20 @@ The result must remain a human decision; it does not select a permanent backend.
   schematic ERC, PCB DRC, netlist comparison, hardware test, and product-level
   verification.
 - **HUMAN_APPROVAL_REQUIRED:** the candidate part set and paper connection
-  package are ready for human review, subject to the OPEN/FINDING items above.
-  They are not approved for fabrication or hardware use.
+  package are ready for human review, subject to the OPEN items and the
+  mode-dependent reset constraint above. They are not approved for fabrication
+  or hardware use.
 
 ## 9. Sources inspected
 
-All web sources were checked on 2026-12-18. Source labels in the CSV refer to
-this table. A source supports only the facts and sections listed here.
+All web sources were checked on 2026-12-18, except S2, whose document identity
+and section coverage were re-checked on 2026-12-19. Source labels in the CSV
+refer to this table. A source supports only the facts and sections listed here.
 
 | ID | Source and revision | Sections/facts used |
 |---|---|---|
 | S1 | Microchip, [ATM90E36A product page](https://www.microchip.com/en-us/product/atm90e36a), web page | Catalog part `ATM90E36A-AU-R`, 48-pin TQFP; product identity. |
-| S2 | Microchip, [Atmel-46004-SE-M90E36A datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-46004-SE-M90E36A-Datasheet.pdf), accessible parsed title `Atmel-46004A`; **revision OPEN** because the revision-history page was not directly inspected | Features; §1–2 pin assignment/description; §3.1–3.3 power/clock/reset; §3.7 power modes; §4 SPI/DMA. §7.3.1 SPI timing was not inspected and remains OPEN. See the revision discrepancy finding in §6. |
+| S2 | Microchip, [Atmel-46004-SE-M90E36A datasheet PDF](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-46004-SE-M90E36A-Datasheet.pdf) — the link labelled "ATM90E36A - Complete Datasheet" on the S1 product page. **Operator-extracted facts for this exact downloaded artifact:** SHA-256 `9AEDF3545327238A0F920005BECA4AA7EA4601D8BD7A9CD28559260AD94F8FDA`, 1,016,424 bytes, downloaded 2026-12-19 12:20:00 UTC (`Invoke-WebRequest` + `Get-FileHash`), pypdf page count **87**. **Revision of this artifact: 46004B.** Printed footer extracted by pypdf: `Atmel-46004B-SE-M90E36A-Datasheet_021215`. Page 86 extracted by pypdf: `46004A 05/22/2014 Initial document release in Atmel.` / `46004B 02/12/2015 Changed from Preliminary Datasheet to Datasheet.` **Raw metadata title (pypdf), not the printed identifier:** `Atmel-46004A-SE-M90E36A-Datasheet.book` — a document-internal book-file name from the same 87-page file; it does not establish the printed revision and is not recorded as a second PDF or as a revision conflict. **Pin map provenance — UNRESOLVED:** Arena's parsed text cannot be tied to this SHA-256, so the pin map remains based on Arena-parsed text only until the relevant pages of the hashed copy are checked (Table 1 pp.8–10, Table 3 p.21). **Not performed:** operator Table 1 pin spot-check; operator Table 3 Reset-in-Idle check — both remain unverified. See §6 for what remains open. | Features p.1; §1–2 pin assignment and Table 1 pin description (pp.8–10); §3.1–3.3 power/clock/reset (p.11); §3.7 power modes incl. Table 2 (p.19) and Table 3 (p.21); §4 SPI/DMA (pp.26–30). §7.3.1 SPI timing (p.78) and §7.4 POR timing (p.80) are beyond the accessible parse depth and remain OPEN. The revision-history page (p.86) was not read by Arena; its content in this row comes from the operator's pypdf extraction of the hashed copy, not from Arena's parse. |
 | S3 | STMicroelectronics, [STM32F103x8/xB datasheet DS5319 Rev. 20](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf), July 2025 | Figure 8 LQFP48 pinout; Table 5 pin definitions/SPI2 alternate functions; §2.3.7 clocks, §2.3.18 SPI, §2.3.24 debug. |
 | S4 | STMicroelectronics, [STM32F103C8 product page](https://www.st.com/en/microcontrollers-microprocessors/stm32f103c8.html), web page | `STM32F103C8T6TR`, LQFP48 package, 37 GPIO; exact orderable part. |
 | S5 | Analog Devices, [ADuM1400/ADuM1401/ADuM1402 datasheet Rev. M](https://www.analog.com/media/en/technical-documentation/data-sheets/adum1400_1401_1402.pdf), revision history 2/2025 | Figures 5–7 and Tables 16–18 pin configurations; Table 12 recommended operating conditions; Table 15 output-enable truth table; PC Board Layout/Figure 17 bypass guidance. |
@@ -245,3 +336,21 @@ this table. A source supports only the facts and sections listed here.
   metadata, and open items.
 - `stm32-pin-budget.csv` — all 48 STM32 LQFP48 pins and their benchmark
   allocation or open status.
+
+Per-row `revision OPEN` notes inside `connection-table.csv` are **retained and
+still visible**. §9 (S2) now records the operator-extracted facts for the hashed
+download (SHA-256 `9AEDF354…94F8FDA`, 1,016,424 bytes, page count 87,
+2026-12-19 12:20:00 UTC): printed footer `Atmel-46004B-…-Datasheet_021215` and
+page 86 entries `46004A 05/22/2014` / `46004B 02/12/2015`, so the artifact's
+revision is identified as 46004B, and the metadata string
+`Atmel-46004A-…-Datasheet.book` is recorded as a document-internal name that does
+not establish the printed revision. Both come from the same 87-page file, so
+they are **not** a conflict between two PDFs. What stays unresolved is
+provenance: Arena's parsed text cannot be tied to this SHA-256, so the pin map
+remains Arena-parsed only, and no Table 1 pin spot-check or Table 3
+Reset-in-Idle check has been performed. This task did not edit either CSV, so
+the per-row `revision OPEN` notes stand until those rows are checked against the
+hashed copy.
+
+These two files are paper review aids. Neither is an approved production
+netlist, an approved BOM, or a released manufacturing package.
