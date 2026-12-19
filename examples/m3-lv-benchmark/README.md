@@ -1,0 +1,247 @@
+# M3 LV authoring benchmark — AFE digital core
+
+**Status: DRAFT — OPEN/FINDING; HUMAN_APPROVAL_REQUIRED for review only.**
+
+**Benchmark date:** 2026-12-18
+
+**Scope:** a paper connection-table benchmark for the manual-KiCad versus
+SKiDL experiment. This is not a schematic, an approved product architecture,
+a reviewed BOM, or a manufacturing release.
+
+The candidate parts below are fixed for this experiment only. They do not
+select a product AFE, MCU, isolation/power architecture, or any other product
+decision. **D1, D4, and D7 remain OPEN.** Those decision labels are not
+defined in this checkout, so this benchmark does not redefine or close them.
+`docs/requirements.md` and `docs/assumptions.md` remain product-level templates;
+the requirements here are experiment-local `M3-LV-*` requirements.
+
+## 1. Unit purpose and benchmark requirements
+
+The unit is the low-voltage digital core of an energy-metering AFE and its
+isolated digital interface to an STM32. It deliberately excludes mains,
+current/voltage sensors, protection functions, firmware behavior, PCB layout,
+and product certification.
+
+| ID | Experiment-local requirement | Review method |
+|---|---|---|
+| M3-LV-001 | Provide a 3.3 V AFE digital-core connection package with a 16.384 MHz crystal and explicit decoupling. | Connection-table and manufacturer-source review. |
+| M3-LV-002 | Transport the four-wire SPI slave interface across isolation: MCU MOSI/SCK/CS to AFE SDI/SCLK/CS, and AFE SDO to MCU MISO. | Netlist comparison and visual pin review. |
+| M3-LV-003 | Transport IRQ0 and IRQ1 to STM32 GPIO inputs; provide isolated reset and DMA-control channels for the benchmark. | Pin/channel review; event and firmware behavior remain open. |
+| M3-LV-004 | Allocate the STM32F103C8T6 LQFP48 interface pins without conflicts and reserve SWD pins. | `stm32-pin-budget.csv` review. |
+| M3-LV-005 | Use the same unit and connection table for manual entry and one code-generated candidate; record authoring time, findings, one change/regeneration, and human-edit behavior. | Local A/B experiment record; currently NOT_ASSESSED. |
+
+These are benchmark requirements, not testable product requirements and not a
+claim that the AFE can meter without its analog front end.
+
+## 2. Operating boundary
+
+- Two nominal 3.3 V domains are proposed: `VCC_SYS_3V3`/`GND_SYS` for the MCU
+  side and `VCC_AFE_3V3_ISO`/`GND_AFE_ISO` for the AFE side. **The two grounds
+  must not be tied together in this benchmark.** The isolated supply source,
+  tolerance, and power sequencing are OPEN.
+- The AFE analog input pins, pulse outputs, zero-crossing outputs, and
+  WarnOut are left unconnected. No metering accuracy, event detection,
+  personnel protection, or regulatory claim is made.
+- The STM32 is a pin-budget reference. Its supply, VDDA/VBAT, reset, boot,
+  oscillator, decoupling, and debug-header circuitry are outside this fixed
+  unit and are OPEN. Consequently, this package is not a buildable board.
+- `NO_CONNECT` in the CSV means an intentional no-connect instruction, **not**
+  a shared electrical net. `OPEN` means that the affected decision is not
+  established.
+
+## 3. Fixed candidate part set
+
+Exact manufacturer part numbers are listed only where a manufacturer page or
+datasheet was accessible. All candidates remain subject to human review.
+
+| Ref | Candidate MPN or value | Qty | Role and evidence status |
+|---|---|---:|---|
+| U1 | `ATM90E36A-AU-R` | 1 | AFE, TQFP48. MPN/package: Supported by S1; benchmark candidate only. |
+| U2 | `STM32F103C8T6TR` | 1 | MCU, LQFP48. MPN/package: Supported by S3/S4; pin-budget reference only. |
+| U3 | `ADuM1401ARWZ` | 1 | 3/1 quad digital isolator, 16-lead SOIC wide. Direction/package: Supported by S5/S6. |
+| U4 | `ADuM1402ARWZ` | 1 | 2/2 quad digital isolator, 16-lead SOIC wide. Direction/package: Supported by S5/S7. |
+| Y1 | 16.384 MHz crystal | 1 | Frequency: Supported by S2. Exact MPN, load specification, tolerance, and footprint: OPEN. |
+| C1, C3, C6, C8–C15 | 100 nF capacitors | 11 | Values are proposals from S2/S5 recommendations. MPN, voltage rating, dielectric, package, and footprint: OPEN. |
+| C2, C4, C5 | 10 µF capacitors | 3 | Values are proposals from S2 recommendations. MPN, voltage rating, dielectric, package, and footprint: OPEN. |
+| C7 | 1 nF capacitor | 1 | Vref bypass proposal from S2. MPN, voltage rating, package, and footprint: OPEN. |
+
+No STM32 support-circuit passives or connectors are included in this fixed set.
+S8 gives `ADuM1401ARWZ` a 1 Mbps maximum data rate and a 500 kHz guide for
+drop-in full-duplex SPI, while noting that clock, pulse-width, propagation,
+trace, and slave delays must be reviewed. The experiment proposes a 100 kHz
+SPI clock (at most 100 kbit/s per data line with one bit per clock), below
+that guide, but **AFE SPI timing, SPI mode, and the complete isolated waveform
+remain OPEN**. The isolator rating alone does not approve the interface.
+
+## 4. Isolated channel allocation
+
+For both isolators, side 1 is the system/MCU side and side 2 is the AFE side.
+Physical pin numbers and the complete pin-to-net table are in
+`connection-table.csv`.
+
+| Isolator | System-side connections | AFE-side connections |
+|---|---|---|
+| U3, ADuM1401 (3/1) | VIA=MCU_MOSI_SYS; VIB=MCU_SCK_SYS; VIC=MCU_CS_SYS; VOD=MCU_MISO_SYS | VOA=AFE_SDI_ISO; VOB=AFE_SCLK_ISO; VOC=AFE_CS_ISO; VID=AFE_SDO_ISO |
+| U4, ADuM1402 (2/2) | VIA=MCU_AFE_RESET_SYS; VIB=MCU_DMA_CTRL_SYS; VOC=MCU_IRQ0_SYS; VOD=MCU_IRQ1_SYS | VOA=AFE_RESET_ISO; VOB=AFE_DMA_CTRL_ISO; VIC=AFE_IRQ0_ISO; VID=AFE_IRQ1_ISO |
+
+All eight isolator data channels are assigned; no channel input is left
+floating. VE1 and VE2 are proposed to be tied high to their respective local
+supplies, subject to the output-enable and power-sequence review in S5.
+
+The AFE is proposed for Normal mode (`PM1:PM0 = 11`) with `TEST` grounded.
+PB9 drives DMA_CTRL low for SPI slave mode, and PB8 drives the active-low AFE
+reset through U4. S2 Table 1 permits a direct MCU reset output, but also gives
+an RC/pull-up alternative (10 kΩ to VDD and 0.1 µF to ground); those components
+are not in this fixed set. S2 §3.3.1 says pulses shorter than 2 µs cannot reset
+the AFE, and Table 3 requires the Reset input to be at VDD33 in Idle mode.
+Therefore the proposed low reset output during Idle or power transitions is a
+**FINDING**, not an approved reset circuit. Reset topology, filtering, pulse
+width, power-on defaults, and sequencing remain OPEN. IRQ transport does not
+establish IRQ event mapping or firmware behavior.
+
+## 5. STM32 pin budget
+
+The LQFP48 package has 48 pins: 9 supply/ground pins, 2 dedicated
+NRST/BOOT0 pins, and 37 GPIO pins. The benchmark allocates:
+
+- **8 interface GPIO:** SPI2 on PB12/PB13/PB14/PB15 (physical pins 25/26/27/28),
+  IRQ0 on PA8 (pin 29), IRQ1 on PA9 (pin 30), reset on PB8 (pin 45), and
+  DMA_CTRL on PB9 (pin 46).
+- **2 reserved SWD GPIO:** PA13/SWDIO (pin 34) and PA14/SWCLK (pin 37).
+- **27 unallocated GPIO:** these are not all safe to tie to ground; boot and
+  oscillator pins need individual review. The full allocation is in
+  `stm32-pin-budget.csv`.
+
+Thus the interface uses 8 GPIO and reserves 2 more, leaving 27 GPIO
+unallocated in this unit. This is a pin-count result, not a firmware or
+alternate-function approval. The arithmetic is `48 = 9 supply/ground + 2
+dedicated control + 37 GPIO`, and `37 = 8 interface + 2 SWD + 27 unallocated`.
+
+### Schematic-entry and visual-review steps
+
+These are proposed steps for the human local review, not steps already
+performed:
+
+1. Review the cited pin maps and resolve any open item that affects the paper
+   entry. Enter U1, U3, and U4 from their manufacturer physical pin numbers;
+   enter only the U2 interface/debug pins listed in the connection table.
+2. Use individual KiCad no-connect flags for intentional unconnected pins.
+   Do not turn the CSV's `NO_CONNECT` marker into one shared net. Leave U2
+   support pins unresolved rather than silently grounding them.
+3. Place Y1 and C1–C15 with their proposed values and generic terminals until
+   exact footprints are selected. Check U1 TQFP48, U2 LQFP48, and U3/U4
+   SOIC-wide pin 1 orientation and VE1/VE2 positions against the sources.
+4. Visually trace every isolated channel in both directions. Confirm that
+   `GND_SYS` and `GND_AFE_ISO` are not connected, that VE1/VE2 have the proposed
+   local high level, and that each decoupling capacitor returns to the correct
+   domain ground. Resolve the reset/Idle finding before treating PB8/U4 as a
+   valid reset connection.
+5. Compare the entered schematic with `connection-table.csv` and the U2 budget.
+   Record symbol-pin, manufacturer-package, and footprint-pad findings. A
+   netlist match or ERC result checks representation only; it does not prove
+   the electrical proposal or authorize hardware use.
+
+For the proposed 100 kHz SPI clock, the data-line rate is at most 100 kbit/s
+with one data bit per SCLK cycle. S8's 500 kHz full-duplex guide is a starting
+point, not an AFE timing approval. A complete review must include the
+uninspected AFE §7.3.1 timing, SPI mode, propagation delays, trace delays, and
+an end-to-end waveform check.
+
+## 6. Findings and pending review
+
+The following items block a buildable schematic or hardware test, but not the
+paper authoring experiment:
+
+- **OPEN:** D1/D4/D7 and all product requirements, markets, mechanical,
+  production, safety, and certification decisions.
+- **OPEN:** isolated supply implementation, supply tolerance, power sequencing,
+  and confirmation that no system/AFE ground connection is made.
+- **OPEN:** Y1 exact MPN, load capacitance, tolerance, and footprint; passive
+  MPNs, ratings, packages, and footprints; KiCad symbol/package/footprint
+  mapping for every selected part.
+- **OPEN:** STM32 power/VDDA/VBAT decoupling, NRST, BOOT0/BOOT1, HSE/LSE,
+  and SWD header. These are outside the fixed unit.
+- **OPEN:** SPI clock/mode and AFE §7.3.1 timing; isolator propagation and
+  output-enable behavior during power transitions.
+- **FINDING:** S2 Table 3 requires Reset at VDD33 in Idle, while the proposed
+  PB8 output can drive the active-low reset low. Resolve this conflict and
+  choose the reset topology before schematic entry. S2 Table 1's RC/pull-up
+  alternative is not included in the fixed passive set.
+- **FINDING:** the accessible S2 parse identifies an Atmel-46004A document,
+  while indexed manufacturer text refers to Atmel-46004B. The revision-history
+  page was not directly inspected. Confirm the applicable U1 datasheet revision
+  before calling its critical pin map source-approved.
+- **OPEN:** AFE DMA_CTRL power-on default, IRQ event mapping, EXTI selection,
+  and firmware initialization.
+- **OPEN:** additional isolator bypass/layout review, including the pin-pair
+  placements called out in S5. C8–C15 are proposals, not a layout approval.
+- **NOT_ASSESSED:** schematic ERC, PCB DRC, netlist comparison, hardware test,
+  and all product-level verification.
+
+## 7. Manual-versus-SKiDL experiment record
+
+The common inputs for both paths are this README, `connection-table.csv`, and
+`stm32-pin-budget.csv`. No schematic or PCB file has been created or modified.
+
+| Measurement | Manual KiCad (A) | SKiDL candidate (B) |
+|---|---|---|
+| Time to produce a reviewable unit | NOT_ASSESSED | NOT_ASSESSED |
+| Human review and correction time | NOT_ASSESSED | NOT_ASSESSED |
+| Connectivity and symbol/pin/footprint findings | NOT_ASSESSED | NOT_ASSESSED |
+| One design change and regeneration result | NOT_ASSESSED | NOT_ASSESSED |
+| Repeated-generation stability and diff behavior | Not applicable | NOT_ASSESSED |
+| Whether human edits survive regeneration | Not applicable | NOT_ASSESSED |
+| Human backend decision | NOT_ASSESSED | NOT_ASSESSED |
+
+**Environment check in this Arena sandbox:** Python 3.11.2 is available;
+`kicad-cli` and `skidl` were not found on `PATH`. Therefore neither authoring
+path was run and no timing or regeneration result is claimed. The repository's
+rule against directly creating or editing KiCad files also remains in force.
+
+A local reviewer should run both paths against the same inputs, record actual
+timestamps and findings, make one explicitly recorded design change, regenerate
+B twice, compare diffs, and test whether a human edit survives regeneration.
+The result must remain a human decision; it does not select a permanent backend.
+
+## 8. Decision status and check results
+
+- **PASS_WITH_EVIDENCE — representation checks only:** local Python checks on
+  2026-12-18 confirmed 122 connection rows, complete U1/U3/U4 physical-pin
+  coverage, a 48-row STM32 budget, and all 16 proposed isolated channel
+  endpoint pairs. Custom whitespace checks passed. These checks do not validate
+  the electrical design or source revision.
+- **PASS_WITH_EVIDENCE — existing repository tooling only:**
+  `python -m unittest discover -s tests -p "test_bom_validator.py" -v`
+  ran 7 tests successfully. No repository code or tests were changed, and this
+  is not a KiCad or circuit validation result.
+- **NOT_ASSESSED:** manual KiCad entry, SKiDL/code generation, authoring and
+  review timings, design-change/regeneration results, human-edit survival,
+  schematic ERC, PCB DRC, netlist comparison, hardware test, and product-level
+  verification.
+- **HUMAN_APPROVAL_REQUIRED:** the candidate part set and paper connection
+  package are ready for human review, subject to the OPEN/FINDING items above.
+  They are not approved for fabrication or hardware use.
+
+## 9. Sources inspected
+
+All web sources were checked on 2026-12-18. Source labels in the CSV refer to
+this table. A source supports only the facts and sections listed here.
+
+| ID | Source and revision | Sections/facts used |
+|---|---|---|
+| S1 | Microchip, [ATM90E36A product page](https://www.microchip.com/en-us/product/atm90e36a), web page | Catalog part `ATM90E36A-AU-R`, 48-pin TQFP; product identity. |
+| S2 | Microchip, [Atmel-46004-SE-M90E36A datasheet](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-46004-SE-M90E36A-Datasheet.pdf), accessible parsed title `Atmel-46004A`; **revision OPEN** because the revision-history page was not directly inspected | Features; §1–2 pin assignment/description; §3.1–3.3 power/clock/reset; §3.7 power modes; §4 SPI/DMA. §7.3.1 SPI timing was not inspected and remains OPEN. See the revision discrepancy finding in §6. |
+| S3 | STMicroelectronics, [STM32F103x8/xB datasheet DS5319 Rev. 20](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf), July 2025 | Figure 8 LQFP48 pinout; Table 5 pin definitions/SPI2 alternate functions; §2.3.7 clocks, §2.3.18 SPI, §2.3.24 debug. |
+| S4 | STMicroelectronics, [STM32F103C8 product page](https://www.st.com/en/microcontrollers-microprocessors/stm32f103c8.html), web page | `STM32F103C8T6TR`, LQFP48 package, 37 GPIO; exact orderable part. |
+| S5 | Analog Devices, [ADuM1400/ADuM1401/ADuM1402 datasheet Rev. M](https://www.analog.com/media/en/technical-documentation/data-sheets/adum1400_1401_1402.pdf), revision history 2/2025 | Figures 5–7 and Tables 16–18 pin configurations; Table 12 recommended operating conditions; Table 15 output-enable truth table; PC Board Layout/Figure 17 bypass guidance. |
+| S6 | Analog Devices, [ADuM1401 product page](https://www.analog.com/en/products/adum1401.html), web page | 3/1 channel directionality, production status, and `ADUM1401ARWZ` part model. |
+| S7 | Analog Devices, [ADuM1402 product page](https://www.analog.com/en/products/adum1402.html), web page | 2/2 channel directionality, production status, and `ADUM1402ARWZ` part model. |
+| S8 | Analog Devices, [AN-1478: Isolated SPI Bus for Distinct System Requirements](https://www.analog.com/en/app-notes/an-1478.html), web page | Clock-rate discussion and Table 1: `ADuM1401ARWZ` 1 Mbps maximum data rate and 500 kHz guide for drop-in full-duplex SPI; not an AFE timing approval. |
+
+## 10. Package files
+
+- `connection-table.csv` — U1/U2 interface/U3/U4 pin-to-net rows, crystal and
+  decoupling terminals, with evidence classes, per-row source/revision/date
+  metadata, and open items.
+- `stm32-pin-budget.csv` — all 48 STM32 LQFP48 pins and their benchmark
+  allocation or open status.
