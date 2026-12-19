@@ -189,7 +189,9 @@ paper authoring experiment:
   permits the Reset pin to "directly connect to one output pin from
   microcontroller (MCU)", while S2 Table 3 (p.21) requires the Reset input to
   be at VDD33 **in Idle mode**. Both statements hold: the requirement is
-  conditional on the AFE's operating mode, not on the reset topology. Table 3
+  conditional on the AFE's operating mode, not on the reset topology. That
+  Table 3 reading is Arena's parse of the datasheet text; no operator Table 3
+  Reset-in-Idle check has been performed on the hashed local copy. Table 3
   therefore requires Reset high in Idle, so a low PB8 output would be
   non-compliant in Idle; the other modes and the transitions into and out of
   Idle remain OPEN. Idle entry and reset behaviour still need a design decision
@@ -200,58 +202,64 @@ paper authoring experiment:
   register. Which of these is workable is an open review question, not a
   solved one. S2 Table 1's RC/pull-up alternative is not included in the fixed
   passive set.
-- **SOURCE IDENTITY UNRESOLVED — the download is hashed, the printed revision
-  is not settled.** Arena could not retrieve the PDF bytes (outbound fetches
-  from the sandbox are blocked), so the operator downloaded the file locally and
-  reported its digest.
-  (a) **Operator-verified facts** (Windows PowerShell `Invoke-WebRequest` +
-  `Get-FileHash -Algorithm SHA256`), recorded verbatim:
-  URL `https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-46004-SE-M90E36A-Datasheet.pdf`;
-  **SHA-256 `9AEDF3545327238A0F920005BECA4AA7EA4601D8BD7A9CD28559260AD94F8FDA`**;
-  **size 1,016,424 bytes**; **downloaded 2026-12-19 12:20:00 UTC**.
-  (b) **Arena's separate observation, kept distinct:** the text-extraction tool
-  reported the PDF's *parser/metadata* title as
-  `Atmel-46004A-SE-M90E36A-Datasheet.book`. That remains only a
-  document-internal metadata string; it is neither the printed identifier nor
-  evidence of applicability, and it is not used to override (c). **Arena's
-  parsed text cannot be tied to the hashed bytes.** Arena never held the file,
-  so the digest attests to the operator's download only; it says nothing about
-  the provenance of the text Arena parsed or of any statement in this README.
-  (c) **Printed footer identifier — unverified reviewer statement; not an
-  operator check.** The string `Atmel-46004B-SE-M90E36A-Datasheet_021215` came
-  from an **unverified reviewer statement**, not from an operator check of the
-  printed footer. Earlier drafts of this file attributed it first to the
-  Microchip product page and then to the operator's check; **both attributions
-  are withdrawn**, because neither is supported. The supplied download log
-  contains no footer text, and nobody whose check is recorded here has read the
-  footer off the printed page. It is therefore carried as an unverified
-  reviewer claim, not as a source fact, and it is not used to characterise the
-  revision of S2.
-  (d) **Page 86 revision history — not read by Arena.** It lies beyond the
-  accessible parse depth (roughly the first 30 pages). An unverified statement
-  says p.86 lists revisions 46004A and 46004B; no revision entries and no dates
-  have been supplied, and that statement is not attributed to the operator's
-  documented check. They are **not recorded here**.
-  (e) **Provenance of the pin map:** every pin fact in this package was checked
-  by Arena against **parsed text only**. Operator spot-checks of individual
-  Table 1 pins were requested, but no pin list and no results were supplied, so
-  **no operator pin verification is recorded**. Because Arena cannot tie its
-  parsed text to the hashed file, the pin table may correspond to a revision
-  other than the printed one; that is why the pin map is not called
-  source-approved.
-  **Status: SOURCE IDENTITY UNRESOLVED.** This is deliberately *not* recorded as
-  a conflict between revisions: a conflict claim would need evidence that the
-  parsed text and the printed document are different revisions, and no such
-  evidence exists here. What exists is one unverified reviewer claim about the
-  footer, one unverified claim about p.86, and an Arena metadata string that is
-  neither. The hashed operator download is the **reference artifact** for any
-  future check, but the hash verifies the download, not the provenance of
-  anything Arena read. Outstanding to close this fully: the printed footer
-  verbatim, the p.86 revision entries with their dates, the spot-checked Table 1
-  pin list with per-pin results, and the Table 3 Reset-in-Idle spot check. None
-  of those were supplied, so none are recorded. `connection-table.csv` keeps
-  its per-row `revision OPEN` notes for this reason. §7.3.1 SPI timing and §7.4
-  POR timing also remain OPEN.
+- **S2 IDENTITY — artifact revision identified (46004B); pin-map provenance
+  still UNRESOLVED.** Arena could not retrieve the PDF bytes (outbound fetches
+  from the sandbox are blocked), so the operator downloaded the file locally,
+  hashed it, and extracted text from that local copy with pypdf. The earlier
+  `SOURCE IDENTITY UNRESOLVED` status is now only **partly** cleared: the
+  printed revision of the hashed artifact is identified, while the link between
+  that artifact and the text this package's pin facts came from is not.
+  (a) **Operator-extracted facts for this exact downloaded artifact**, recorded
+  verbatim: URL
+  `https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-46004-SE-M90E36A-Datasheet.pdf`;
+  **SHA-256 `9AEDF3545327238A0F920005BECA4AA7EA4601D8BD7A9CD28559260AD94F8FDA`**
+  (Windows PowerShell `Get-FileHash -Algorithm SHA256`);
+  **size 1,016,424 bytes**; **downloaded 2026-12-19 12:20:00 UTC**
+  (`Invoke-WebRequest`); **pypdf page count 87**.
+  (b) **Three distinct identifiers for that artifact, kept separate.** They are
+  not interchangeable and none of them stands in for another:
+  1. **PDF metadata title** (pypdf): `Atmel-46004A-SE-M90E36A-Datasheet.book`.
+     A document-internal metadata string carried over from the authoring
+     toolchain. It is **not** the printed identifier, it does **not** establish
+     the printed revision of this file, and it is not evidence that the file is
+     revision A. It is recorded here only because it exists in the artifact.
+  2. **Printed footer identifier** (pypdf text extraction of the page footer):
+     `Atmel-46004B-SE-M90E36A-Datasheet_021215`.
+  3. **Page 86 revision history** (pypdf text extraction), verbatim:
+     - `46004A 05/22/2014 Initial document release in Atmel.`
+     - `46004B 02/12/2015 Changed from Preliminary Datasheet to Datasheet.`
+  (c) **What (b) settles.** The printed footer of the hashed download reads
+  46004B, and page 86 of that same file documents 46004B as a released revision
+  dated 02/12/2015. On the operator's extraction, the artifact identified in (a)
+  is therefore **revision 46004B**, and 46004A (05/22/2014) is its predecessor,
+  not a competing identity for it. This is the operator's extraction of the
+  local copy; Arena did not open that file and does not certify the extraction.
+  (d) **This is not a conflict between two PDFs.** The metadata title in (b)(1)
+  and the footer in (b)(2) come from **the same 87-page file**; a stale
+  book-file name in metadata alongside an updated printed footer is ordinary
+  document-production residue, not evidence of two competing documents. No
+  second PDF is involved, and none of this is recorded as a revision conflict.
+  Equally, (b)(1) does **not** establish the printed revision — (b)(2) and
+  (b)(3) do that — and (b)(2) does **not** establish that the bytes Arena parsed
+  earlier were these bytes.
+  (e) **Provenance of the pin map — unchanged and still unresolved.** Arena's
+  earlier parsed text **cannot be tied to this SHA-256**: Arena never held the
+  file, so the digest attests to the operator's download only and says nothing
+  about the provenance of the text Arena parsed. The pin map therefore remains
+  based on **Arena-parsed text only** until someone checks the relevant pages of
+  the hashed local copy — Table 1 pin description (pp.8–10) and Table 3 (p.21).
+  Because of that, the pin map is still not called source-approved.
+  (f) **Checks that have not been performed.** No operator **Table 1 pin
+  spot-check** has been carried out — no pin list and no per-pin results exist,
+  so **no pin verification is recorded**. No operator **Table 3 Reset-in-Idle
+  check** has been carried out either, so the statement that Table 3 requires
+  Reset at VDD33 in Idle remains Arena's reading of the datasheet text alone and
+  is **unverified against the hashed copy**. Both checks stay open.
+  The hashed operator download is the **reference artifact** for any future
+  check. `connection-table.csv` keeps its per-row `revision OPEN` notes for
+  exactly this reason: those rows have not been checked against the hashed copy,
+  and this task did not edit the CSV. §7.3.1 SPI timing and §7.4 POR timing
+  also remain OPEN.
 - **OPEN:** AFE DMA_CTRL power-on default, IRQ event mapping, EXTI selection,
   and firmware initialization.
 - **OPEN:** additional isolator bypass/layout review, including the pin-pair
@@ -313,7 +321,7 @@ refer to this table. A source supports only the facts and sections listed here.
 | ID | Source and revision | Sections/facts used |
 |---|---|---|
 | S1 | Microchip, [ATM90E36A product page](https://www.microchip.com/en-us/product/atm90e36a), web page | Catalog part `ATM90E36A-AU-R`, 48-pin TQFP; product identity. |
-| S2 | Microchip, [Atmel-46004-SE-M90E36A datasheet PDF](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-46004-SE-M90E36A-Datasheet.pdf) — the link labelled "ATM90E36A - Complete Datasheet" on the S1 product page. **Operator-verified download:** SHA-256 `9AEDF3545327238A0F920005BECA4AA7EA4601D8BD7A9CD28559260AD94F8FDA`, 1,016,424 bytes, downloaded 2026-12-19 12:20:00 UTC (`Invoke-WebRequest` + `Get-FileHash`). **SOURCE IDENTITY UNRESOLVED.** **Arena's separate observation — parser/metadata title:** `Atmel-46004A-SE-M90E36A-Datasheet.book` (a metadata string, not the printed identifier; Arena's parsed text cannot be tied to the hashed bytes by digest). **Printed footer identifier:** `Atmel-46004B-SE-M90E36A-Datasheet_021215` — an **unverified reviewer statement**, not an operator check and not a product-page statement; no footer text appears in the supplied log. **Page 86:** not read by Arena (beyond parse depth); revision entries and dates not supplied. **Pin map provenance:** checked by Arena against parsed text only; no operator spot-check results supplied; Table 3 Reset-in-Idle not operator-confirmed. Not recorded as a conflict between revisions — there is no evidence of which revision the parsed text belongs to. See §6 for what remains open. | Features p.1; §1–2 pin assignment and Table 1 pin description (pp.8–10); §3.1–3.3 power/clock/reset (p.11); §3.7 power modes incl. Table 2 (p.19) and Table 3 (p.21); §4 SPI/DMA (pp.26–30). §7.3.1 SPI timing (p.78), §7.4 POR timing (p.80) and the revision-history page (p.86) are beyond the accessible parse depth and remain OPEN. |
+| S2 | Microchip, [Atmel-46004-SE-M90E36A datasheet PDF](https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-46004-SE-M90E36A-Datasheet.pdf) — the link labelled "ATM90E36A - Complete Datasheet" on the S1 product page. **Operator-extracted facts for this exact downloaded artifact:** SHA-256 `9AEDF3545327238A0F920005BECA4AA7EA4601D8BD7A9CD28559260AD94F8FDA`, 1,016,424 bytes, downloaded 2026-12-19 12:20:00 UTC (`Invoke-WebRequest` + `Get-FileHash`), pypdf page count **87**. **Revision of this artifact: 46004B.** Printed footer extracted by pypdf: `Atmel-46004B-SE-M90E36A-Datasheet_021215`. Page 86 extracted by pypdf: `46004A 05/22/2014 Initial document release in Atmel.` / `46004B 02/12/2015 Changed from Preliminary Datasheet to Datasheet.` **Raw metadata title (pypdf), not the printed identifier:** `Atmel-46004A-SE-M90E36A-Datasheet.book` — a document-internal book-file name from the same 87-page file; it does not establish the printed revision and is not recorded as a second PDF or as a revision conflict. **Pin map provenance — UNRESOLVED:** Arena's parsed text cannot be tied to this SHA-256, so the pin map remains based on Arena-parsed text only until the relevant pages of the hashed copy are checked (Table 1 pp.8–10, Table 3 p.21). **Not performed:** operator Table 1 pin spot-check; operator Table 3 Reset-in-Idle check — both remain unverified. See §6 for what remains open. | Features p.1; §1–2 pin assignment and Table 1 pin description (pp.8–10); §3.1–3.3 power/clock/reset (p.11); §3.7 power modes incl. Table 2 (p.19) and Table 3 (p.21); §4 SPI/DMA (pp.26–30). §7.3.1 SPI timing (p.78) and §7.4 POR timing (p.80) are beyond the accessible parse depth and remain OPEN. The revision-history page (p.86) was not read by Arena; its content in this row comes from the operator's pypdf extraction of the hashed copy, not from Arena's parse. |
 | S3 | STMicroelectronics, [STM32F103x8/xB datasheet DS5319 Rev. 20](https://www.st.com/resource/en/datasheet/stm32f103c8.pdf), July 2025 | Figure 8 LQFP48 pinout; Table 5 pin definitions/SPI2 alternate functions; §2.3.7 clocks, §2.3.18 SPI, §2.3.24 debug. |
 | S4 | STMicroelectronics, [STM32F103C8 product page](https://www.st.com/en/microcontrollers-microprocessors/stm32f103c8.html), web page | `STM32F103C8T6TR`, LQFP48 package, 37 GPIO; exact orderable part. |
 | S5 | Analog Devices, [ADuM1400/ADuM1401/ADuM1402 datasheet Rev. M](https://www.analog.com/media/en/technical-documentation/data-sheets/adum1400_1401_1402.pdf), revision history 2/2025 | Figures 5–7 and Tables 16–18 pin configurations; Table 12 recommended operating conditions; Table 15 output-enable truth table; PC Board Layout/Figure 17 bypass guidance. |
@@ -330,17 +338,19 @@ refer to this table. A source supports only the facts and sections listed here.
   allocation or open status.
 
 Per-row `revision OPEN` notes inside `connection-table.csv` are **retained and
-still visible**. §9 (S2) carries the operator-verified download
-(SHA-256 `9AEDF354…94F8FDA`, 1,016,424 bytes, 2026-12-19 12:20:00 UTC) alongside
-Arena's separate metadata-title observation (`Atmel-46004A-…-Datasheet.book`);
-the two identities are **SOURCE IDENTITY UNRESOLVED**, not reconciled, because
-Arena never held the bytes and p.86 was never read here. The footer string
-`Atmel-46004B-…-Datasheet_021215` is carried only as an **unverified reviewer
-statement** — its earlier attributions to the product page and to an operator
-check are withdrawn — and it is not treated as a conflict of revisions. This
-task did not edit the CSV, so the CSV/README discrepancy is deliberate and
-visible pending the verbatim footer, the p.86 revision entries, the pin
-spot-check results, and the Table 3 Reset-in-Idle check.
+still visible**. §9 (S2) now records the operator-extracted facts for the hashed
+download (SHA-256 `9AEDF354…94F8FDA`, 1,016,424 bytes, page count 87,
+2026-12-19 12:20:00 UTC): printed footer `Atmel-46004B-…-Datasheet_021215` and
+page 86 entries `46004A 05/22/2014` / `46004B 02/12/2015`, so the artifact's
+revision is identified as 46004B, and the metadata string
+`Atmel-46004A-…-Datasheet.book` is recorded as a document-internal name that does
+not establish the printed revision. Both come from the same 87-page file, so
+they are **not** a conflict between two PDFs. What stays unresolved is
+provenance: Arena's parsed text cannot be tied to this SHA-256, so the pin map
+remains Arena-parsed only, and no Table 1 pin spot-check or Table 3
+Reset-in-Idle check has been performed. This task did not edit either CSV, so
+the per-row `revision OPEN` notes stand until those rows are checked against the
+hashed copy.
 
 These two files are paper review aids. Neither is an approved production
 netlist, an approved BOM, or a released manufacturing package.
