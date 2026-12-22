@@ -1,3 +1,10 @@
+> **SUPERSEDED — AFE comparison content only:** The ATM90E36A, ATM90E32AS, and ADE9000
+> AFE comparisons and earlier AFE selection preference in this draft are superseded:
+> ATM90E36A work is stopped and Renergy RN8302B is the confirmed metering IC (exact
+> variant/order code `OPEN`). See [decisions.md](decisions.md) and
+> [board-partition.md](board-partition.md). **Safety, timing, and RCD/personnel-protection
+> boundaries still stand** and are not superseded.
+
 # Three-phase protection concept — M2 feasibility case study
 
 **Status: DRAFT — feasibility case study for the framework.**

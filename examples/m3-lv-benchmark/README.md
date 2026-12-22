@@ -1,3 +1,9 @@
+> **SUPERSEDED — historical record only:** ATM90E36A work is stopped and Renergy RN8302B
+> is now the confirmed metering IC (exact variant/order code `OPEN`). This package
+> (including both CSVs) is kept unchanged as a historical record only; its ATM90E36A
+> unit and pin allocations are not current product decisions. Current decisions are in
+> [decisions.md](../three-phase-protection/decisions.md).
+
 # M3 LV authoring benchmark — AFE digital core
 
 **Status: DRAFT — OPEN; HUMAN_APPROVAL_REQUIRED for review only.**
