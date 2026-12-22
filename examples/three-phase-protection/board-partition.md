@@ -24,13 +24,14 @@ to [decisions.md](decisions.md); limits of existing skills are in
    with a front-facing segment LCD, and **the main board must work without the display
    board** (`TP-D09`). Its LCD indication is unavailable when absent; main-board
    startup and non-display functions are not to be gated on display presence.
-5. **Mechanical stack basis.** Boards stack on pin headers with **independent
-   mechanical support**, inside a plastic enclosure concept (`TP-D13`); headers are
-   not the sole structural support. Class I vs Class II remains `OPEN` (`TP-D14`).
-6. **User-facing line protection reservation.** Reserve places for series resistors
-   and ESD protection on user-facing lines (`TP-D15`); **values are `OPEN`**, as are
-   exact component choices and which board side holds each reserved place. A reserved
-   place is a space/layout intention, not a drawn circuit or proven protection.
+5. **Plastic enclosure and stacking.** Plastic enclosure and boards stacked on pin
+   headers are `ADOPTED_BASIS` (`TP-D13`). Independent mechanical support is an `OPEN`
+   mechanical design provision, not adopted basis (`TP-D16`); its need, form, and
+   mechanical relationship to headers are `OPEN`. Class I vs Class II stays `OPEN` (`TP-D14`).
+6. **Candidate line-protection provisions.** Series resistors and ESD protection on
+   user-facing lines are **candidate provisions only, not `ADOPTED_BASIS`** (`TP-D15`,
+   status `OPEN`). Their **need, circuits, locations, and values are `OPEN`** (including
+   whether places are reserved). No protection performance is claimed or implied.
 
 ## 2. Simple block diagram
 
@@ -73,9 +74,11 @@ CONCEPT BLOCK DIAGRAM — CONCEPT ONLY (not a schematic, not to scale, no pin nu
               |     ground returns ONLY (no metering-side ground).
               |     - Front-facing segment LCD (exact LCD glass part and segment
               |       mapping are OPEN).
-              |     - Initial driver reference: TM1622B — fixed-logic driver, no
-              |       user firmware on the driver itself; exact package and pinout
-              |       OPEN pending datasheet verification (not a confirmed selection).
+              |     - TM1622B: initial, unconfirmed driver reference (TP-D10).
+              |       User's preliminary understanding (not datasheet-inspected):
+              |       "fixed logic / receives data from the controller".
+              |       All OPEN pending authoritative datasheet verification:
+              |       behavior, exact package, pinout, protocol roles, SEG/COM, VLCD.
               |     - Backlight / button lines on header: candidate reservations
               |       only (allocation OPEN).
               |     - Supply levels: OPEN. Main-board standalone basis: TP-D09.
@@ -112,7 +115,7 @@ Supply levels are omitted because no electrical values are decided or given.
 | Board | Voltage / safety domain | Ground references allowed on board-to-board headers | Supply values | Standalone / absence rule |
 |---|---|---|---|---|
 | **Main board** | Mixed-board boundary: mains-referenced metering domain (RN8302B) on one side of the isolation barrier and isolated user side (MCU) on the other (`TP-D04`). | Only **isolated user-side** ground returns may reach stacking headers. Metering-side ground references stay in the metering domain. | `OPEN` (none specified) | MCU/user-side section communicates with RN8302B only across the adopted isolation boundary. **Main board must work without the display board** (`TP-D09`). |
-| **Display add-on board** | **Isolated user side only** for all stacking-header signals and supplies. Local LCD segment and backlight interfaces stay in that domain (`TP-D04`, `TP-D09`). | Isolated user-side ground returns only (net naming and return grouping are `OPEN`). | `OPEN` (logic/display/backlight levels and budget `OPEN`) | Optional at runtime for main-board core non-display operation; driver reference TM1622B is not a confirmed selection (`TP-D10`). |
+| **Display add-on board** | **Isolated user side only** for all stacking-header signals and supplies. Local LCD segment and backlight interfaces stay in that domain (`TP-D04`, `TP-D09`). | Isolated user-side ground returns only (net naming and return grouping are `OPEN`). | `OPEN` (logic/display/backlight levels and budget `OPEN`) | Optional at runtime for main-board core non-display operation; TM1622B is an initial, unconfirmed display-driver reference (`TP-D10`). |
 | **Comms board or socket** | **Isolated user side only** at the module-to-main user-side interface (`TP-D04`). Any external network/radio port behavior of a future module is not defined here (`OPEN`). | Isolated user-side ground returns only; exact return row/count `OPEN`. | `OPEN` (module rails and budget `OPEN`) | Module and separate-board vs socket choice are **not selected (`OPEN`)** (`TP-D12`). Whether main functions depend on comms presence is also `OPEN` (no comms-independence basis was stated). |
 
 ## 3. Interface (a) — display / future-expansion stacking header candidates
@@ -129,25 +132,26 @@ How to read the columns:
 - **Baseline vs optional/shared** (candidate planning labels, not human-frozen):
   - `Baseline` — proposed minimum header reservation group for the display/expansion
     header concept (user-side power/returns, presence-detect candidate, and a generic
-    display control group). **Baseline does not make the display board required** for
+    display interface group). **Baseline does not make the display board required** for
     main-board operation (`TP-D09`).
   - `Optional/shared` — candidate feature line that may be populated/used optionally
     or share MCU pins or a peripheral bus with other isolated-user-side functions.
     Sharing feasibility, priority, and pin multiplexing are `OPEN`.
 - **Direction:** stated from the **main board's** perspective (`Main → add-on` is driven
   toward the add-on; `Add-on → main` is driven toward the main board). Display line
-  roles/directions are candidates to verify against the applicable TM1622B datasheet
-  (`TP-D10`); `I2C SDA` is inherently bidirectional data and `I2C SCL` controller
-  ownership is marked candidate because final topology is `OPEN`.
+  roles/directions are candidates to verify against an authoritative TM1622B datasheet
+  (`TP-D10`, not inspected here); `I2C SDA` is inherently bidirectional data and
+  `I2C SCL` controller ownership is marked candidate because final topology is `OPEN`.
 - **Domain:** mandatory safety-domain rule (`TP-D04`). Every entry is isolated user
   side only.
 - **Default state when add-on is absent or unpowered:** `Absent:` is the behavior with
   nothing mated. `Unpowered:` is the logical target when a board is mated but not
   powered. **Hardware behavior with an unpowered mated add-on (back-feed into the add-on
   or back-feed/loading toward the main board) is not established and is `OPEN`** until
-  supply sequencing and any reserved protection parts/values are designed (`TP-D06`,
-  `TP-D15`). Only *absence* of the display board has the adopted standalone basis
-  (`TP-D09`); even absence of display does not close `TP-D07` or `TP-D06`.
+  supply sequencing and any candidate series/ESD provisions are decided (`TP-D06`,
+  `TP-D15`, whose need and values are `OPEN`). Only *absence* of the display board
+  has the adopted standalone basis (`TP-D09`); even absence of display does not close
+  `TP-D07` or `TP-D06`.
 - **Presence detect:** how that row relates to add-on presence detection. All methods
   refer, at most, to the candidate presence-detect input near the bottom of this table
   or to firmware policy; no hardware detect-and-isolate circuit is implied and the
@@ -162,9 +166,9 @@ How to read the columns:
 | User-side ground return A (logic reference) | Baseline | Ground reference (passive return) | Isolated user side (user-side ground only) | Absent: main-board user ground remains on main board. Unpowered: passive reference role only; no active level driven by main for this row. | Passive reference; mating order `OPEN`. | OPEN |
 | User-side ground return B (additional user-side logic return) | Baseline | Ground reference (passive return) | Isolated user side (user-side ground only) | Absent: main-board logic return path stays on main board. Unpowered: passive reference only; current sharing between ground rows `OPEN`. | Passive reference; net grouping `OPEN`. | OPEN |
 | User-side ground return C (display/backlight return candidate) | Optional/shared | Ground return (add-on loads to user-side reference) | Isolated user side (user-side ground only) | Absent: main logic ground returns unaffected. Unpowered: no add-on load return assumed active; return partitioning and sizing `OPEN`. | Return grouping policy `OPEN` (not a presence detector by itself). | OPEN |
-| Display signal A (driver data candidate) | Baseline | Main → add-on (candidate; verify `OPEN`) | Isolated user side | Absent: main boots and runs non-display functions; display data ignored/not sent per firmware policy `OPEN`. Unpowered: main startup target unaffected; pin idle/drive policy and back-feed risk `OPEN`. | Candidate presence input may skip display traffic (`OPEN`). | OPEN |
-| Display signal B (driver clock/shift candidate) | Baseline | Main → add-on (candidate; verify `OPEN`) | Isolated user side | Absent: no clock traffic required for main operation; idle pin state policy `OPEN`. Unpowered: main runs target unchanged; driving a clock into an unpowered add-on reviewed (`OPEN`). | Candidate presence input use in firmware `OPEN`. | OPEN |
-| Display signal C (driver strobe/latch/control candidate) | Baseline | Main → add-on (candidate; verify `OPEN`) | Isolated user side | Absent: no display latch/update needed by main; idle/inactive logic intent (`OPEN` polarity). Unpowered: main unaffected target; default pin drive and add-on latch behavior `OPEN`. | Candidate presence input use `OPEN`. | OPEN |
+| Display signal A (display interface candidate A) | Baseline | Main → add-on (candidate; direction/protocol `OPEN`) | Isolated user side | Absent: main boots and runs non-display functions; no display activity needed (`OPEN` firmware policy). Unpowered: main startup target unaffected; pin idle/drive policy and back-feed risk `OPEN`. | Candidate presence input may skip display traffic (`OPEN`). | OPEN |
+| Display signal B (display interface candidate B) | Baseline | Main → add-on (candidate; direction/protocol `OPEN`) | Isolated user side | Absent: no display traffic needed for main operation; idle pin state policy `OPEN`. Unpowered: main runs target unchanged; driving lines into an unpowered add-on reviewed (`OPEN`). | Candidate presence input use in firmware `OPEN`. | OPEN |
+| Display signal C (display interface candidate C) | Baseline | Main → add-on (candidate; direction/protocol `OPEN`) | Isolated user side | Absent: no display update needed by main; inactive logic intent (`OPEN` polarity). Unpowered: main unaffected target; default pin drive and add-on behavior `OPEN`. | Candidate presence input use `OPEN`. | OPEN |
 | Backlight supply/enable candidate (on/off function vs feed split `OPEN`) | Optional/shared | Main → add-on (enable or power; `OPEN`) | Isolated user side | Absent: backlight absent and main unaffected. Unpowered: backlight inactive/off target; enable polarity and local driver behavior on display board `OPEN`. | Candidate presence input gating policy `OPEN`. | OPEN |
 | Backlight brightness/control candidate (drive method `OPEN`) | Optional/shared | Main → add-on | Isolated user side | Absent: main unaffected; no brightness setting feedback assumed. Unpowered: add-on brightness/control default behavior `OPEN`; main unaffected target. | Candidate presence input use `OPEN`. | OPEN |
 | Button input A | Optional/shared | Add-on → main | Isolated user side | Absent: main default is released/inactive intent via main-side bias (`OPEN` values). Unpowered: treat as released target, but leakage/clamp behavior into main `OPEN`; main boot must not wait on add-on button. | Optional firmware qualification by presence (`OPEN`). | OPEN |
@@ -192,17 +196,18 @@ Notes on specific header rows and reservations:
   another isolated-user-side function (including a possible future comms mapping) is a
   candidate only; bus contention/address conflicts and pin multiplexing are `OPEN`.
   UART rows above are general candidates, **not** an assigned comms module link.
-- **Display signal count:** three generic display signal candidates are listed so the
-  table shows a reserved group; the required number, protocol roles, and whether any
-  readback exists are `OPEN` until TM1622B's exact package/pinout and interface behavior
-  are checked in its datasheet (`TP-D10`).
-- **Series resistor / ESD reserved places (`TP-D15`):** which exact lines count as
-  user-facing for this reservation (stacking-header rows above, external user-facing
-  lines on the main board, or both), where each reserved place sits (main board, add-on
-  board, or both), and all component values are `OPEN`. Any user-facing line placed on
-  stacking headers must still obey the isolated user-side rule (no mains-referenced
-  signal). Reserving places does not prove hot-plug tolerance,
-  ESD immunity, or isolation, and no component is placed by this document.
+- **Display driver candidates (`TP-D10`):** TM1622B is an initial, unconfirmed reference.
+  Describing it as "fixed logic / receives data from the controller" is the user's
+  preliminary understanding, not an Arena-inspected datasheet. Its behavior, exact
+  package, pinout, protocol roles, SEG/COM, and VLCD are `OPEN` pending authoritative
+  datasheet verification. The three header lines above are generic isolated-user-side
+  candidates only; signal count, directions, protocol roles, and whether any readback
+  exists are `OPEN`. No SEG/COM or VLCD connection is assigned on this header.
+- **Series resistors and ESD (`TP-D15`):** candidate provisions only, not `ADOPTED_BASIS`
+  (`TP-D15` is `OPEN`). Their **need, circuits, locations, and values are `OPEN`**
+  (including whether places are reserved, which user-facing lines apply, and main- vs
+  add-on board placement). Any header line still stays isolated user side. No protection
+  performance, hot-plug tolerance, ESD immunity, or isolation is claimed.
 
 ## 4. Interface (b) — communications module interface placeholder
 
@@ -219,7 +224,7 @@ selected (`TP-D12`). In particular, this placeholder **does not assign** comms t
 | Interface item | Placeholder entry | Status | Dependency / review note |
 |---|---|---|---|
 | Module identity | No communications module selected. | OPEN | Human module selection and authoritative module datasheet required before signal or supply specifics can be filled. |
-| Physical form (separate board vs socket) | Separate board or socket; specific choice and structure not selected. | OPEN | `TP-D12` and `TP-D13` (plastic enclosure, stacking with independent mechanical support); mechanical drawings and footprints later. |
+| Physical form (separate board vs socket) | Separate board or socket; specific choice and structure not selected. | OPEN | `TP-D12` and `TP-D13` (plastic enclosure and pin-header stacking); mechanical support provision is `OPEN` (`TP-D16`), with geometry/drawings later. |
 | Physical relationship to Interface (a) | Whether comms uses header (a), a subset/separate position of it, or a dedicated socket/header is undecided. | OPEN | `TP-D11` and `TP-D12`; header count, mating arrangement, and connector sizes are not specified here. |
 | Signal set and protocol | Signal names, count, roles, and bus/protocol type are not specified. | OPEN | Module interface specification and MCU resources (`TP-D03`); candidates in Interface (a) are not commitments to comms. |
 | Signal directions and logic behavior | Direction per signal, input/output types, logic reference levels, and timing are not specified. | OPEN | Module datasheet and MCU interface review (`TP-D03`); all signals on stacking headers stay isolated user side per `TP-D04`. |
@@ -237,8 +242,9 @@ selected (`TP-D12`). In particular, this placeholder **does not assign** comms t
 - Human selection of exact RN8302B order code (`TP-D02`) and MCU (`TP-D03`), followed
   by source-verified datasheets per [`docs/framework-blueprint.md`](../../docs/framework-blueprint.md)
   (workflow stages 2–5).
-- Verification of TM1622B exact package and pinout and decision on its selection and
-  the segment LCD glass (`TP-D10`); confirmation of the LCD backlight approach.
+- Authoritative TM1622B datasheet verification of behavior, exact package, pinout,
+  protocol roles, SEG/COM, and VLCD, plus human selection decision and segment LCD glass
+  (`TP-D10`, still initial and unconfirmed); LCD backlight approach stays `OPEN`.
 - MCU pin budget resolving `Baseline` vs `Optional/shared` candidates and any shared
   peripherals (`TP-D11`), without reusing the historical M3 pin budget as a selection.
 - Auxiliary/isolated power architecture (`TP-D06`), barrier/link details (`TP-D05`)

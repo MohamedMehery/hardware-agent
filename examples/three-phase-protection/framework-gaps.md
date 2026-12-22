@@ -132,17 +132,19 @@ budgets, or power budgets.
     current multi-board allocation. Skills do not flag that historical pin budgets
     must not be treated as current product decisions when a selection is superseded.
 
-### G5. Cross-board hardware / firmware ownership, including a fixed-logic display driver
+### G5. Cross-board hardware / firmware ownership and unverified display-driver basis
 
-- **Need here:** the display board uses an initial reference of **TM1622B**, a
-  **fixed-logic driver with no user firmware on the driver itself** (`TP-D10`), while
-  MCU-side display communication runs only on the MCU/user side if display is present;
-  future-expansion and comms firmware interfaces are still `OPEN`.
+- **Need here:** TM1622B is an **initial, unconfirmed display-driver reference**
+  (`TP-D10`). Describing it as "fixed logic / receives data from the controller" is
+  the **user's preliminary understanding**, not a TM1622B datasheet inspected by Arena.
+  Its behavior, exact package, pinout, protocol roles, SEG/COM, and VLCD are `OPEN`
+  pending authoritative datasheet verification. MCU-side display communication and
+  future-expansion/comms firmware interfaces remain `OPEN`.
 - **Why skills could not do it:**
   - `circuit-unit-preparation` can describe interfaces and components of one unit, but
-    has no cross-board responsibility split distinguishing fixed hardware logic on an
-    add-on (which needs host-driven timing/data but no user firmware on itself) from
-    MCU firmware on the main board.
+    has no cross-board responsibility split that separates preliminary (unverified)
+    understanding of controller-fed display hardware on an add-on from MCU firmware
+    work before behavior, package, and pinout are sourced.
   - Firmware-dependent defaults (startup pin state before pin configuration, whether
     firmware blocks polling an absent display, masking interrupts or buttons when no
     add-on is present, shared peripheral initialization order) have no home in
@@ -175,28 +177,28 @@ budgets, or power budgets.
     while both the load (module demand profile) and the supply architecture (`TP-D06`)
     are `OPEN`.
 
-### G7. Mechanical stacking contract and reserved protection places ahead of values
+### G7. Mechanical stack provisions and candidate line protection ahead of decisions
 
-- **Need here:** boards stack on pin headers with **independent mechanical support**,
-  inside a plastic enclosure with **Class I vs Class II `OPEN`** (`TP-D13`, `TP-D14`),
-  and have **reserved places for series resistors and ESD protection on user-facing
-  lines with values `OPEN`** (`TP-D15`).
+- **Need here:** plastic enclosure and stacking on pin headers are `ADOPTED_BASIS`
+  (`TP-D13`), while **independent mechanical support is an `OPEN` mechanical design
+  provision** (`TP-D16`), **Class I vs Class II is `OPEN`** (`TP-D14`), and series
+  resistors/ESD protection are candidate provisions only with **need, circuits,
+  locations, and values `OPEN`** (`TP-D15`, status `OPEN`).
 - **Why skills could not do it:**
   - `pcb-layout-planning` deals with mounting holes, connectors, outlines, and
     placement/routing on a single PCB. Its placement rows are per footprint
-    (`Ref`/`Footprint`/position data). It has no cross-board structure that ties an
-    independent mechanical support strategy (so headers are not the only support) to
-    board-to-board mating, stacking order, and a shared plastic enclosure concept.
+    (`Ref`/`Footprint`/position data). It has no cross-board structure that weighs an
+    `OPEN` independent mechanical support provision (`TP-D16`) alongside pin-header
+    stacking, board outlines, and a plastic enclosure concept (`TP-D13`).
   - Class I vs Class II is an insulation/product-safety classification that cannot be
     closed by layout coordinates or placement statuses, yet it constrains future
     interpretation of user-facing lines and ground references. `pcb-layout-planning`
     rightly forbids inventing isolation spacing values but does not decide or record
     equipment protection-class basis.
-  - `circuit-unit-preparation` prepares a functional unit's circuit package. A
-    cross-cutting reservation of *places* on unspecified user-facing interface rows —
-    before selecting devices or values, and without deciding whether the reserved
-    places live on main board, add-on board, or both — cuts across both units and board
-    placement and fits neither artifact's primary structure.
+  - `circuit-unit-preparation` prepares a functional unit's circuit package. Deciding
+    whether series resistors/ESD protection are needed at all, and their candidate
+    circuits and locations across user-facing lines before values exist (`TP-D15`),
+    cuts across units and board placement rather than fitting one unit package.
 
 ### G8. Decision status vs V&V status and BOM-dimension status vocabularies
 
@@ -250,9 +252,9 @@ budgets, or power budgets.
 | Defaults for add-on absent vs unpowered and presence-detect column | No | No | No | No | Yes, as intended policy with unpowered-hardware risks marked `OPEN` |
 | Hot-plug policy per header row | No | No | No | No | Yes, every row explicitly `OPEN` |
 | Comms placeholder with all specifics `OPEN` plus keepout/power-budget dependencies | No | Keepouts on one PCB, not cross-board dependency placeholder | Reports blocked/not assessed | No | Yes, placeholder table (b) |
-| Reserve protection component places with values `OPEN` across user-facing lines | Partial only as open components inside one unit | Places footprints with coordinates, not cross-board reservation policy | DNP review later, not reservation definition | No | Yes, `TP-D15` and notes (not a circuit) |
+| Candidate series-resistor/ESD provisions with need, circuits, locations, values `OPEN` | Partial only for open components inside one chosen unit | Places footprints with coordinates, not need/circuit policy | DNP review later, not provision need | No | Yes, as `OPEN` candidates only (`TP-D15`); no performance claim |
 | Human `CONFIRMED` / `ADOPTED_BASIS` distinct from V&V statuses | No | No | No | No | Yes, register status key and table |
-| Mechanically independent stack support and `OPEN` Class I/II link | No | Per-PCB mechanical/layout focus only | No | No | Yes, conceptual basis only (geometry/class `OPEN`) |
+| Independent mechanical support as an `OPEN` provision separate from stack/class basis | No | Per-PCB mechanical/layout focus only | No | No | Yes, `TP-D16` (`OPEN`) distinct from `TP-D13` (`ADOPTED_BASIS`) |
 
 "Yes" in the last column means **the plain Markdown record in this pull request records
 that item explicitly for this case study**. It does **not** mean a repository skill,
@@ -286,7 +288,8 @@ cross-board checks stay **manual integration review** items under
    selected (`TP-D03`, `TP-D11`), plus firmware default-pin-state review.
 4. Power-budget and sequencing review across user-side loads including backlight and
    any comms module (`TP-D06`, `TP-D12`), together with unpowered-add-on back-feed and
-   bus-hold review before values are chosen (`TP-D15`).
+   bus-hold review before values are chosen, and candidate series/ESD provision review
+   (need, circuits, locations, and values all `OPEN` in `TP-D15`).
 5. Qualified safety review of the adopted isolation boundary and mechanical/enclosure
    protection basis (`TP-D04`, `TP-D14`), and explicit human disposition of personnel
    protection while keeping the independent RCD/RCBO boundary (`TP-D08`).
