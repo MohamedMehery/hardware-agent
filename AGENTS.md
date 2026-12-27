@@ -39,6 +39,7 @@
 - `.agents/skills/` — repository skills for compatible agents such as Codex.
 - `.agents/skills/circuit-unit-preparation/SKILL.md` — use when preparing one functional circuit unit as a review package for manual schematic entry.
 - `.agents/skills/pcb-layout-planning/SKILL.md` — use when planning PCB layer count, placement, and routing as a reviewable guidance package with visual-guidance prompts.
+- `.agents/skills/component-package-review/SKILL.md` — use when reviewing component package/footprint consistency (exact MPN → datasheet package drawing → symbol pins → footprint pads → PCB → BOM) with `tools/check_packages.py`; a checker pass means data consistency only, not a correct footprint.
 
 ## Requirements before design
 Before proposing a circuit or choosing components, identify the intended function, interfaces, power conditions, mechanical constraints, production context, target markets, and whether radio or mains voltage is involved. Record unknowns in `docs/requirements.md` and `docs/assumptions.md`. Do not invent missing requirements.
